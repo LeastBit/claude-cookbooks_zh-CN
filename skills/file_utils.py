@@ -10,11 +10,12 @@
 import json
 import os
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Any
+
 from anthropic import Anthropic
 
 
-def extract_file_ids(response) -> List[str]:
+def extract_file_ids(response) -> list[str]:
     """
     从Claude API响应中提取所有文件ID。
 
@@ -88,7 +89,7 @@ def extract_file_ids(response) -> List[str]:
 
 def download_file(
     client: Anthropic, file_id: str, output_path: str, overwrite: bool = True
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     从Claude的Files API下载文件并本地保存。
 
@@ -105,7 +106,7 @@ def download_file(
             'output_path': str,
             'size': int,
             'success': bool,
-            'error': Optional[str]
+            'error': str | None
         }
 
     Example:
@@ -136,8 +137,8 @@ def download_file(
         if output_dir:
             Path(output_dir).mkdir(parents=True, exist_ok=True)
 
-        # 从Files API下载文件内容（beta命名空间）
-        file_content = client.beta.files.download(file_id=file_id)
+        # 从 Files API 下载文件内容
+        file_content = client.files.download(file_id=file_id)
 
         # 保存到磁盘
         with open(output_path, "wb") as f:
@@ -160,7 +161,7 @@ def download_all_files(
     output_dir: str = "outputs",
     prefix: str = "",
     overwrite: bool = True,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     从Claude API响应中提取并下载所有文件。
 
@@ -192,7 +193,7 @@ def download_all_files(
     for i, file_id in enumerate(file_ids, 1):
         # 尝试获取文件元数据以获取正确的文件名
         try:
-            file_info = client.beta.files.retrieve_metadata(file_id=file_id)
+            file_info = client.files.retrieve_metadata(file_id=file_id)
             filename = file_info.filename
         except Exception:
             # 如果无法获取元数据，使用通用文件名
@@ -212,7 +213,7 @@ def download_all_files(
     return results
 
 
-def get_file_info(client: Anthropic, file_id: str) -> Optional[Dict[str, Any]]:
+def get_file_info(client: Anthropic, file_id: str) -> dict[str, Any] | None:
     """
     从Files API检索文件的元数据。
 
@@ -231,7 +232,7 @@ def get_file_info(client: Anthropic, file_id: str) -> Optional[Dict[str, Any]]:
         ...     print(f"Created: {info['created_at']}")
     """
     try:
-        file_info = client.beta.files.retrieve_metadata(file_id=file_id)
+        file_info = client.files.retrieve_metadata(file_id=file_id)
         return {
             "file_id": file_info.id,
             "filename": file_info.filename,
@@ -246,7 +247,7 @@ def get_file_info(client: Anthropic, file_id: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-def print_download_summary(results: List[Dict[str, Any]]) -> None:
+def print_download_summary(results: list[dict[str, Any]]) -> None:
     """
     打印格式化的文件下载结果摘要。
 

@@ -1,71 +1,70 @@
 """
-使用Claude Skills API管理自定义技能的实用函数。
+使用 Claude 的 Skills API 管理自定义技能的实用函数。
 
-此模块提供辅助函数用于：
-- 创建和上传自定义技能
-- 列出和检索技能信息
+本模块提供以下辅助函数：
+- 创建并上传自定义技能
+- 列出并检索技能信息
 - 管理技能版本
-- 使用Claude测试技能
+- 使用 Claude 测试技能
 - 删除技能
 """
 
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Any
+
 from anthropic import Anthropic
 from anthropic.lib import files_from_dir
 
 
-def create_skill(client: Anthropic, skill_path: str, display_title: str) -> Dict[str, Any]:
+def create_skill(client: Anthropic, skill_path: str, display_name: str) -> dict[str, Any]:
     """
     从目录创建新的自定义技能。
 
-    目录必须包含：
-    - 带有YAML前导块的SKILL.md文件（名称、描述）
+    该目录必须包含：
+    - 带 YAML frontmatter（name、description）的 SKILL.md 文件
     - 可选：scripts、resources、REFERENCE.md
 
     Args:
-        client: 具有Skills beta的Anthropic客户端实例
-        skill_path: 包含SKILL.md的技能目录路径
-        display_title: 人类可读的技能名称
+        client: Anthropic 客户端实例
+        skill_path: 包含 SKILL.md 的技能目录路径
+        display_name: 技能的展示名称（人类可读）
 
     Returns:
-        技能创建结果的字典：
+        包含技能创建结果的字典：
         {
             'success': bool,
-            'skill_id': str (如果成功),
-            'display_title': str,
-            'latest_version': str,
+            'skill_id': str (if successful),
+            'display_name': str,
+            'latest_version_id': str,
             'created_at': str,
             'source': str ('custom'),
-            'error': str (如果失败)
+            'error': str (if failed)
         }
 
     Example:
-        >>> client = Anthropic(api_key="...", default_headers={"anthropic-beta": "skills-2025-10-02"})
+        >>> client = Anthropic(api_key="...")
         >>> result = create_skill(client, "custom_skills/financial_analyzer", "Financial Analyzer")
         >>> if result['success']:
         ...     print(f"Created skill: {result['skill_id']}")
     """
     try:
-        # 验证技能目录
+        # 校验技能目录
         skill_dir = Path(skill_path)
         if not skill_dir.exists():
-            return {"success": False, "error": f"Skill directory does not exist: {skill_path}"}
+            return {"success": False, "error": f"技能目录不存在：{skill_path}"}
 
         skill_md = skill_dir / "SKILL.md"
         if not skill_md.exists():
-            return {"success": False, "error": f"SKILL.md not found in {skill_path}"}
+            return {"success": False, "error": f"在 {skill_path} 中未找到 SKILL.md"}
 
-        # 使用files_from_dir创建技能
-        skill = client.beta.skills.create(
-            display_title=display_title, files=files_from_dir(skill_path)
-        )
+        # 使用 files_from_dir 创建技能
+        skill = client.skills.create(display_name=display_name, files=files_from_dir(skill_path))
 
         return {
             "success": True,
             "skill_id": skill.id,
-            "display_title": skill.display_title,
-            "latest_version": skill.latest_version,
+            "display_name": skill.display_name,
+            "latest_version_id": skill.latest_version_id,
             "created_at": skill.created_at,
             "source": skill.source,
         }
@@ -74,31 +73,31 @@ def create_skill(client: Anthropic, skill_path: str, display_title: str) -> Dict
         return {"success": False, "error": str(e)}
 
 
-def list_custom_skills(client: Anthropic) -> List[Dict[str, Any]]:
+def list_custom_skills(client: Anthropic) -> list[dict[str, Any]]:
     """
-    列出工作区中的所有自定义技能。
+    列出工作区中的全部自定义技能。
 
     Args:
-        client: 具有Skills beta的Anthropic客户端实例
+        client: Anthropic 客户端实例
 
     Returns:
-        带有元数据的技能字典列表
+        包含各技能元数据的字典列表
 
     Example:
         >>> skills = list_custom_skills(client)
         >>> for skill in skills:
-        ...     print(f"{skill['display_title']}: {skill['skill_id']}")
+        ...     print(f"{skill['display_name']}: {skill['skill_id']}")
     """
     try:
-        skills_response = client.beta.skills.list(source="custom")
+        skills_response = client.skills.list(source="custom")
 
         skills = []
         for skill in skills_response.data:
             skills.append(
                 {
                     "skill_id": skill.id,
-                    "display_title": skill.display_title,
-                    "latest_version": skill.latest_version,
+                    "display_name": skill.display_name,
+                    "latest_version_id": skill.latest_version_id,
                     "created_at": skill.created_at,
                     "updated_at": skill.updated_at,
                 }
@@ -107,66 +106,63 @@ def list_custom_skills(client: Anthropic) -> List[Dict[str, Any]]:
         return skills
 
     except Exception as e:
-        print(f"Error listing skills: {e}")
+        print(f"列出技能时出错：{e}")
         return []
 
 
 def get_skill_version(
     client: Anthropic, skill_id: str, version: str = "latest"
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """
-    获取特定技能版本的详细信息。
+    获取指定技能版本的详细信息。
 
     Args:
-        client: Anthropic客户端实例
-        skill_id: 技能ID
-        version: 要检索的版本（默认："latest"）
+        client: Anthropic 客户端实例
+        skill_id: 技能的 ID
+        version: 要获取的版本 ID（默认："latest"）
 
     Returns:
-        包含版本详情的字典，如果未找到则返回None
+        包含版本详情的字典；若未找到则返回 None
     """
     try:
-        # 如果未指定，获取最新版本
+        # 未指定版本时，解析出最新版本 ID
         if version == "latest":
-            skill = client.beta.skills.retrieve(skill_id)
-            version = skill.latest_version
+            skill = client.skills.retrieve(skill_id)
+            version = skill.latest_version_id
 
-        version_info = client.beta.skills.versions.retrieve(skill_id=skill_id, version=version)
+        version_info = client.skills.versions.retrieve(skill_id=skill_id, version=version)
 
         return {
-            "version": version_info.version,
+            "version_id": version_info.id,
             "skill_id": version_info.skill_id,
             "name": version_info.name,
             "description": version_info.description,
-            "directory": version_info.directory,
             "created_at": version_info.created_at,
         }
 
     except Exception as e:
-        print(f"Error getting skill version: {e}")
+        print(f"获取技能版本时出错：{e}")
         return None
 
 
-def create_skill_version(client: Anthropic, skill_id: str, skill_path: str) -> Dict[str, Any]:
+def create_skill_version(client: Anthropic, skill_id: str, skill_path: str) -> dict[str, Any]:
     """
-    创建现有技能的新版本。
+    为已有技能创建新版本。
 
     Args:
-        client: Anthropic客户端实例
-        skill_id: 现有技能的ID
-        skill_path: 更新的技能目录路径
+        client: Anthropic 客户端实例
+        skill_id: 已有技能的 ID
+        skill_path: 更新后的技能目录路径
 
     Returns:
-        版本创建结果的字典
+        包含版本创建结果的字典
     """
     try:
-        version = client.beta.skills.versions.create(
-            skill_id=skill_id, files=files_from_dir(skill_path)
-        )
+        version = client.skills.versions.create(skill_id=skill_id, files=files_from_dir(skill_path))
 
         return {
             "success": True,
-            "version": version.version,
+            "version_id": version.id,
             "skill_id": version.skill_id,
             "created_at": version.created_at,
         }
@@ -177,34 +173,26 @@ def create_skill_version(client: Anthropic, skill_id: str, skill_path: str) -> D
 
 def delete_skill(client: Anthropic, skill_id: str, delete_versions: bool = True) -> bool:
     """
-    删除自定义技能并可选地删除其所有版本。
+    删除自定义技能及其全部版本。
 
-    注意：必须先删除所有版本，然后才能删除技能。
+    注意：删除技能会同时删除其所有版本，因此无需先删除版本。`delete_versions`
+    仅为向后兼容而保留，不再产生任何效果。
 
     Args:
-        client: Anthropic客户端实例
-        skill_id: 要删除的技能ID
-        delete_versions: 是否首先删除所有版本
+        client: Anthropic 客户端实例
+        skill_id: 要删除的技能 ID
+        delete_versions: 已忽略（删除总是级联到版本）
 
     Returns:
-        如果成功则返回True，否则返回False
+        成功返回 True，否则返回 False
     """
     try:
-        if delete_versions:
-            # 首先删除所有版本
-            versions = client.beta.skills.versions.list(skill_id=skill_id)
-
-            for version in versions.data:
-                client.beta.skills.versions.delete(skill_id=skill_id, version=version.version)
-                print(f"  Deleted version: {version.version}")
-
-        # 然后删除技能本身
-        client.beta.skills.delete(skill_id)
-        print(f"✓ Deleted skill: {skill_id}")
+        client.skills.delete(skill_id)
+        print(f"✓ 已删除技能：{skill_id}")
         return True
 
     except Exception as e:
-        print(f"Error deleting skill: {e}")
+        print(f"删除技能时出错：{e}")
         return False
 
 
@@ -212,21 +200,21 @@ def test_skill(
     client: Anthropic,
     skill_id: str,
     test_prompt: str,
-    model: str = "claude-sonnet-4-5",
-    include_anthropic_skills: Optional[List[str]] = None,
+    model: str = "claude-sonnet-5-5",
+    include_anthropic_skills: list[str] | None = None,
 ) -> Any:
     """
-    使用提示测试自定义技能。
+    用一段提示词测试自定义技能。
 
     Args:
-        client: Anthropic客户端实例
-        skill_id: 要测试的技能ID
-        test_prompt: 测试技能的提示
-        model: 用于测试的模型
-        include_anthropic_skills: 要包含的Anthropic技能ID的可选列表
+        client: Anthropic 客户端实例
+        skill_id: 要测试的技能 ID
+        test_prompt: 用于测试技能的提示词
+        model: 测试所用的模型
+        include_anthropic_skills: 可选，要同时包含的 Anthropic 技能 ID 列表
 
     Returns:
-        Claude的响应
+        Claude 的响应
 
     Example:
         >>> response = test_skill(
@@ -239,7 +227,7 @@ def test_skill(
     # 构建技能列表
     skills = [{"type": "custom", "skill_id": skill_id, "version": "latest"}]
 
-    # 如果请求，添加Anthropic技能
+    # 按需添加 Anthropic 技能
     if include_anthropic_skills:
         for anthropic_skill in include_anthropic_skills:
             skills.append({"type": "anthropic", "skill_id": anthropic_skill, "version": "latest"})
@@ -256,25 +244,25 @@ def test_skill(
     return response
 
 
-def list_skill_versions(client: Anthropic, skill_id: str) -> List[Dict[str, Any]]:
+def list_skill_versions(client: Anthropic, skill_id: str) -> list[dict[str, Any]]:
     """
-    列出技能的所有版本。
+    列出某个技能的全部版本。
 
     Args:
-        client: Anthropic客户端实例
-        skill_id: 技能ID
+        client: Anthropic 客户端实例
+        skill_id: 技能的 ID
 
     Returns:
         版本字典列表
     """
     try:
-        versions_response = client.beta.skills.versions.list(skill_id=skill_id)
+        versions_response = client.skills.versions.list(skill_id=skill_id)
 
         versions = []
         for version in versions_response.data:
             versions.append(
                 {
-                    "version": version.version,
+                    "version_id": version.id,
                     "skill_id": version.skill_id,
                     "created_at": version.created_at,
                 }
@@ -283,25 +271,25 @@ def list_skill_versions(client: Anthropic, skill_id: str) -> List[Dict[str, Any]
         return versions
 
     except Exception as e:
-        print(f"Error listing versions: {e}")
+        print(f"列出技能版本时出错：{e}")
         return []
 
 
-def validate_skill_directory(skill_path: str) -> Dict[str, Any]:
+def validate_skill_directory(skill_path: str) -> dict[str, Any]:
     """
-    上传前验证技能目录结构。
+    在上传前校验技能目录结构。
 
-    检查：
-    - SKILL.md存在
-    - YAML前导块有效
-    - 目录名与技能名匹配
-    - 总大小小于8MB
+    检查项：
+    - SKILL.md 是否存在
+    - YAML frontmatter 是否合法
+    - 目录名是否与技能名一致
+    - 总体积是否低于 8MB
 
     Args:
         skill_path: 技能目录路径
 
     Returns:
-        验证结果的字典
+        包含校验结果的字典
     """
     result = {"valid": True, "errors": [], "warnings": [], "info": {}}
 
@@ -310,59 +298,59 @@ def validate_skill_directory(skill_path: str) -> Dict[str, Any]:
     # 检查目录是否存在
     if not skill_dir.exists():
         result["valid"] = False
-        result["errors"].append(f"Directory does not exist: {skill_path}")
+        result["errors"].append(f"目录不存在：{skill_path}")
         return result
 
-    # 检查SKILL.md
+    # 检查 SKILL.md
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.exists():
         result["valid"] = False
-        result["errors"].append("SKILL.md file is required")
+        result["errors"].append("必须提供 SKILL.md 文件")
     else:
-        # 读取并验证SKILL.md
+        # 读取并校验 SKILL.md
         content = skill_md.read_text()
 
-        # 检查YAML前导块
+        # 检查 YAML frontmatter
         if not content.startswith("---"):
             result["valid"] = False
-            result["errors"].append("SKILL.md must start with YAML frontmatter (---)")
+            result["errors"].append("SKILL.md 必须以 YAML frontmatter（---）开头")
         else:
-            # 提取前导块
+            # 提取 frontmatter
             try:
                 end_idx = content.index("---", 3)
                 frontmatter = content[3:end_idx].strip()
 
-                # 检查必需字段
+                # 检查必填字段
                 if "name:" not in frontmatter:
                     result["valid"] = False
-                    result["errors"].append("YAML frontmatter must include 'name' field")
+                    result["errors"].append("YAML frontmatter 必须包含 'name' 字段")
 
                 if "description:" not in frontmatter:
                     result["valid"] = False
-                    result["errors"].append("YAML frontmatter must include 'description' field")
+                    result["errors"].append("YAML frontmatter 必须包含 'description' 字段")
 
-                # 检查前导块大小
+                # 检查 frontmatter 体积
                 if len(frontmatter) > 1024:
                     result["valid"] = False
                     result["errors"].append(
-                        f"YAML frontmatter exceeds 1024 chars (found: {len(frontmatter)})"
+                        f"YAML frontmatter 超过 1024 个字符（当前：{len(frontmatter)}）"
                     )
 
             except ValueError:
                 result["valid"] = False
-                result["errors"].append("Invalid YAML frontmatter format")
+                result["errors"].append("YAML frontmatter 格式不合法")
 
-    # 检查总大小
+    # 检查总体积
     total_size = sum(f.stat().st_size for f in skill_dir.rglob("*") if f.is_file())
     result["info"]["total_size_mb"] = total_size / (1024 * 1024)
 
     if total_size > 8 * 1024 * 1024:
         result["valid"] = False
         result["errors"].append(
-            f"Total size exceeds 8MB (found: {total_size / (1024 * 1024):.2f} MB)"
+            f"总体积超过 8MB（当前：{total_size / (1024 * 1024):.2f} MB）"
         )
 
-    # 统计文件
+    # 统计文件数量
     files = list(skill_dir.rglob("*"))
     result["info"]["file_count"] = len([f for f in files if f.is_file()])
     result["info"]["directory_count"] = len([f for f in files if f.is_dir()])
@@ -380,18 +368,18 @@ def validate_skill_directory(skill_path: str) -> Dict[str, Any]:
     return result
 
 
-def print_skill_summary(skill_info: Dict[str, Any]) -> None:
+def print_skill_summary(skill_info: dict[str, Any]) -> None:
     """
-    打印技能的格式化摘要。
+    以格式化形式打印技能摘要。
 
     Args:
         skill_info: 包含技能信息的字典
     """
-    print(f"📦 Skill: {skill_info.get('display_title', 'Unknown')}")
+    print(f"📦 技能：{skill_info.get('display_name', '未知')}")
     print(f"   ID: {skill_info.get('skill_id', 'N/A')}")
-    print(f"   Version: {skill_info.get('latest_version', 'N/A')}")
-    print(f"   Source: {skill_info.get('source', 'N/A')}")
-    print(f"   Created: {skill_info.get('created_at', 'N/A')}")
+    print(f"   版本：{skill_info.get('latest_version_id', 'N/A')}")
+    print(f"   来源：{skill_info.get('source', 'N/A')}")
+    print(f"   创建时间：{skill_info.get('created_at', 'N/A')}")
 
     if "error" in skill_info:
-        print(f"   ❌ Error: {skill_info['error']}")
+        print(f"   ❌ 错误：{skill_info['error']}")

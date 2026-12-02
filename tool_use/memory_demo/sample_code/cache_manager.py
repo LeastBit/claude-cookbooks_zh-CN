@@ -4,7 +4,7 @@
 """
 
 from datetime import datetime
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 class CacheManager:
@@ -16,7 +16,7 @@ class CacheManager:
     def add_items(
         self,
         key: str,
-        items: List[str] = [],  # 错误: 可变默认参数!
+        items: list[str] = None,  # 错误: 可变默认参数!
     ) -> None:
         """
         向缓存添加项目。
@@ -25,10 +25,12 @@ class CacheManager:
         这是 Python 的经典陷阱之一。
         """
         # items 列表在所有不提供 items 的调用之间共享
+        if items is None:
+            items = []
         items.append(f"Added at {datetime.now()}")
         self.cache[key] = items
 
-    def add_items_fixed(self, key: str, items: Optional[List[str]] = None) -> None:
+    def add_items_fixed(self, key: str, items: list[str] | None = None) -> None:
         """使用适当的默认处理添加项目。"""
         if items is None:
             items = []
@@ -39,13 +41,15 @@ class CacheManager:
     def merge_configs(
         self,
         name: str,
-        overrides: Dict[str, Any] = {},  # 错误: 可变默认值!
-    ) -> Dict[str, Any]:
+        overrides: dict[str, Any] = None,  # 错误: 可变默认值!
+    ) -> dict[str, Any]:
         """
         合并配置与覆盖值。
 
         错误: 默认字典在所有调用之间共享!
         """
+        if overrides is None:
+            overrides = {}
         defaults = {"timeout": 30, "retries": 3, "cache_enabled": True}
 
         # 这会修改共享的 overrides 字典
@@ -53,8 +57,8 @@ class CacheManager:
         return overrides
 
     def merge_configs_fixed(
-        self, name: str, overrides: Optional[Dict[str, Any]] = None
-    ) -> Dict[str, Any]:
+        self, name: str, overrides: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         """正确地合并配置。"""
         if overrides is None:
             overrides = {}
@@ -71,14 +75,16 @@ class DataProcessor:
 
     def process_batch(
         self,
-        data: List[int],
-        filters: List[str] = [],  # 错误: 可变默认值!
-    ) -> List[int]:
+        data: list[int],
+        filters: list[str] = None,  # 错误: 可变默认值!
+    ) -> list[int]:
         """
         使用可选过滤器处理数据。
 
         错误: filters 列表在调用之间共享!
         """
+        if filters is None:
+            filters = []
         filters.append("default_filter")  # 修改共享列表!
 
         result = []

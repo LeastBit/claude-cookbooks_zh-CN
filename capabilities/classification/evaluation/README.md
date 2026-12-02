@@ -22,9 +22,9 @@
         - 这些函数与 `guide.ipynb` 中使用的函数相同，只是它们不调用 Claude API，而是只返回提示词。Promptfoo 然后处理 API 调用和存储结果的编排。
         - 您可以在 [此处](https://www.promptfoo.dev/docs/configuration/parameters#prompt-functions) 了解有关提示词函数的更多信息。使用 python 使我们能够重用 RAG 所需的 VectorDB 类，这是在 `vectordb.py` 中定义的。
 - 提供者
-    - 使用 Promptfoo，您可以连接到来自不同平台的许多不同 LLM，查看 [此处了解更多](https://www.promptfoo.dev/docs/providers)。在 `guide.ipynb` 中，我们使用默认温度 0.0 的 Haiku。我们将使用 Promptfoo 来实验一系列不同的温度设置，以确定我们用例的最佳选择。
+    - 使用 Promptfoo，您可以连接到来自不同平台的许多不同 LLM，查看 [此处了解更多](https://www.promptfoo.dev/docs/providers)。在 `guide.ipynb` 中，我们使用了默认采样设置的 Claude Haiku。已提交的 Promptfoo 配置是针对 `claude-haiku-4-5` 记录的 temperature 扫描结果；当前模型会拒绝非默认的 `temperature`，因此若要在 Claude Haiku 5.5 上重新运行，请删除 `temperature` 相关行，改为对比不同模型。
 - 测试
-    - 我们将使用与 `guide.ipynb` 中使用的数据相同的数据，该数据可以在此 [Google 表格](https://docs.google.com/spreadsheets/d/1UwbrWCWsTFGVshyOfY2ywtf5BEt7pUcJEGYZDkfkufU/edit#gid=0) 中找到。
+    - 我们将使用与 `guide.ipynb` 中使用的数据相同的数据，该数据可以在 [`dataset.csv`](./dataset.csv) 中找到。
     - Promptfoo 有广泛的内置测试，可以在 [此处](https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic) 找到。
     - 在此示例中，我们将在 `dataset.csv` 中定义一个测试，因为评估条件随每行而变化，在 `promptfooconfig.yaml` 中定义一个测试，用于所有测试用例一致的条件。在 [此处](https://www.promptfoo.dev/docs/configuration/parameters/#import-from-csv) 了解更多
 - 转换

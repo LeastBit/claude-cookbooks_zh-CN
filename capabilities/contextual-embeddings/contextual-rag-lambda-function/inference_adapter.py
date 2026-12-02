@@ -1,4 +1,5 @@
 import json
+
 import boto3
 from botocore.exceptions import ClientError
 
@@ -9,6 +10,8 @@ class InferenceAdapter:
             service_name="bedrock-runtime",
             region_name="us-east-1",  # 根据需要更改区域
         )
+        # InvokeModel 接受带日期的 Bedrock ID；Claude Haiku 4.5 是通过 InvokeModel 提供的
+        # 最新 Haiku（Haiku 5.5 在 Bedrock 的 Messages-API 端点上以 anthropic.claude-haiku-5-5 提供）。
         self.model_id = "anthropic.claude-haiku-4-5-20251001-v1:0"
 
     def invoke_model_with_response_stream(self, prompt, max_tokens=1000):

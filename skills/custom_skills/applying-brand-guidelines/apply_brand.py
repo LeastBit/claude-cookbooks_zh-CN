@@ -3,7 +3,7 @@
 为Excel、PowerPoint和PDF文档应用一致的品牌。
 """
 
-from typing import Dict, Any, List
+from typing import Any
 
 
 class BrandFormatter:
@@ -48,7 +48,7 @@ class BrandFormatter:
         self.fonts = self.FONTS
         self.company = self.COMPANY
 
-    def format_excel(self, workbook_config: Dict[str, Any]) -> Dict[str, Any]:
+    def format_excel(self, workbook_config: dict[str, Any]) -> dict[str, Any]:
         """
         将品牌格式应用于Excel工作簿配置。
 
@@ -99,7 +99,7 @@ class BrandFormatter:
 
         return branded_config
 
-    def format_powerpoint(self, presentation_config: Dict[str, Any]) -> Dict[str, Any]:
+    def format_powerpoint(self, presentation_config: dict[str, Any]) -> dict[str, Any]:
         """
         将品牌格式应用于PowerPoint演示文稿配置。
 
@@ -167,7 +167,7 @@ class BrandFormatter:
 
         return branded_config
 
-    def format_pdf(self, document_config: Dict[str, Any]) -> Dict[str, Any]:
+    def format_pdf(self, document_config: dict[str, Any]) -> dict[str, Any]:
         """
         将品牌格式应用于PDF文档配置。
 
@@ -271,7 +271,7 @@ class BrandFormatter:
 
         return branded_config
 
-    def validate_colors(self, colors_used: List[str]) -> Dict[str, Any]:
+    def validate_colors(self, colors_used: list[str]) -> dict[str, Any]:
         """
         验证颜色是否符合品牌指南。
 
@@ -309,7 +309,7 @@ class BrandFormatter:
         # 简化实现 - 实际中应计算颜色距离
         return self.colors["primary"]["acme_blue"]["hex"]
 
-    def apply_watermark(self, document_type: str) -> Dict[str, Any]:
+    def apply_watermark(self, document_type: str) -> dict[str, Any]:
         """
         为文档生成水印配置。
 
@@ -345,7 +345,7 @@ class BrandFormatter:
 
         return watermarks.get(document_type, watermarks["draft"])
 
-    def get_chart_palette(self, num_series: int = 4) -> List[str]:
+    def get_chart_palette(self, num_series: int = 4) -> list[str]:
         """
         获取图表配色。
 
@@ -392,7 +392,7 @@ class BrandFormatter:
             return f"{value:,.0f}" if value >= 1000 else f"{value:.2f}"
 
 
-def apply_brand_to_document(document_type: str, config: Dict[str, Any]) -> Dict[str, Any]:
+def apply_brand_to_document(document_type: str, config: dict[str, Any]) -> dict[str, Any]:
     """
     将品牌应用于任何文档类型的主函数。
 

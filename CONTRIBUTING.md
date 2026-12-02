@@ -23,8 +23,8 @@
 
 2. **克隆仓库**：
    ```bash
-   git clone https://github.com/anthropics/anthropic-cookbook.git
-   cd anthropic-cookbook
+   git clone https://github.com/anthropics/claude-cookbooks.git
+   cd claude-cookbooks
    ```
 
 3. **设置开发环境**：
@@ -89,7 +89,7 @@
    uv run python scripts/validate_notebooks.py
    ```
 
-3. **测试 notebook 执行**（可选，需要 API 密钥）：
+2. **测试 notebook 执行**（可选，需要 API 密钥）：
    ```bash
    uv run jupyter nbconvert --to notebook \
      --execute skills/classification/guide.ipynb \
@@ -117,9 +117,10 @@
    ```
 
 2. **使用当前的 Claude 模型**：
-   - 如果可用，使用模型别名以提高可维护性
-   - 最新的 Haiku 模型：`claude-haiku-4-5-20251001`（Haiku 4.5）
-   - 在以下网址查看当前模型：https://docs.claude.com/en/docs/about-claude/models/overview
+   - 在可用时使用模型别名以提高可维护性
+   - 当前模型：`claude-opus-5-5`、`claude-sonnet-5-5`、`claude-fable-5-1`、`claude-haiku-5-5`
+   - 切勿使用带日期的模型 ID；`claude-haiku-5-5` 是示例中成本较低的良好默认选择
+   - 在以下网址查看当前模型：https://platform.claude.com/docs/en/about-claude/models/overview
    - Claude 将在 PR 审查中自动验证模型使用情况
 
 3. **保持 notebook 专注**：
@@ -129,8 +130,21 @@
 
 4. **测试您的 notebook**：
    - 确保它们从头到尾运行无误
-   - 为示例 API 调用使用最少的标记
+   - 为示例 API 调用使用最少的 token
    - 包含错误处理
+
+5. **为 Managed Agents 打上 cookbook 名称标签**：
+   ```python
+   agent = client.beta.agents.create(
+       name="cookbook-data-analyst",
+       metadata={"anthropic_cookbook": "claude-cookbooks/data-analyst-agent"},
+       ...
+   )
+   ```
+   - 在每次 `agents.create` 调用中都传入该字段，这样我们就能看到人们运行了哪些 cookbook
+   - 取值为 `claude-cookbooks/` 加上以 kebab-case 表示的 notebook 文件名（`data_analyst_agent.ipynb` 变为 `data-analyst-agent`）
+   - 只能使用小写字母、数字和连字符。其他形式的取值会被归属统计忽略，且不会报错提醒您
+   - 会话会从其智能体继承该标签，因此 `sessions.create` 无需传入任何内容
 
 ### Git 工作流程
 
@@ -210,8 +224,7 @@ uv run pre-commit run --all-files
 
 ## 获取帮助
 
-- **问题**：[GitHub Issues](https://github.com/anthropics/anthropic-cookbook/issues)
-- **讨论**：[GitHub Discussions](https://github.com/anthropics/anthropic-cookbook/discussions)
+- **问题**：[GitHub Issues](https://github.com/anthropics/claude-cookbooks/issues)
 - **Discord**：[Anthropic Discord](https://www.anthropic.com/discord)
 
 ## 安全

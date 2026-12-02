@@ -108,7 +108,7 @@ def rank_candidates(candidates: list[dict]) -> list[dict]:
     return sorted(scored, key=lambda x: x["total_score"], reverse=True)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="候选人评分工具")
     parser.add_argument("--input", type=str, help="包含候选人数据的JSON文件")
     parser.add_argument("--name", type=str, help="候选人姓名")

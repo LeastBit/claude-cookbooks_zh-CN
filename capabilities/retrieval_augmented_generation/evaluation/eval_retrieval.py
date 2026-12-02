@@ -1,8 +1,8 @@
-from typing import Dict, Union, Any, List
 import ast
+from typing import Any
 
 
-def calculate_mrr(retrieved_links: List[str], correct_links) -> float:
+def calculate_mrr(retrieved_links: list[str], correct_links) -> float:
     for i, link in enumerate(retrieved_links, 1):
         if link in correct_links:
             return 1 / i
@@ -19,12 +19,12 @@ def evaluate_retrieval(retrieved_links, correct_links):
     return precision, recall, mrr, f1
 
 
-def get_assert(output: str, context) -> Union[bool, float, Dict[str, Any]]:
+def get_assert(output: str, context) -> bool | float | dict[str, Any]:
     correct_chunks = context["vars"]["correct_chunks"]
 
     try:
         precision, recall, mrr, f1 = evaluate_retrieval(output, correct_chunks)
-        metrics: Dict[str, float] = {}
+        metrics: dict[str, float] = {}
         metrics["precision"] = precision
         metrics["recall"] = recall
         metrics["f1"] = f1
@@ -35,59 +35,59 @@ def get_assert(output: str, context) -> Union[bool, float, Dict[str, Any]]:
         if f1 < 0.3:
             overall_score = False
         return {
-            "pass": overall_score,  # if f1 > 0.3 we will pass, otherwise fail
+            "pass": overall_score,  # 如果 f1 > 0.3 则通过，否则失败
             "score": f1,
-            "reason": f"Precision: {precision} \n Recall: {recall} \n F1 Score: {f1} \n MRR: {mrr}",
+            "reason": f"精确率：{precision} \n 召回率：{recall} \n F1 分数：{f1} \n MRR：{mrr}",
             "componentResults": [
                 {
                     "pass": True,
                     "score": mrr,
-                    "reason": f"MRR is {mrr}",
+                    "reason": f"MRR 为 {mrr}",
                     "named_scores": {"MRR": mrr},
                 },
                 {
                     "pass": True,
                     "score": precision,
-                    "reason": f"Precision is {precision}",
+                    "reason": f"精确率为 {precision}",
                     "named_scores": {"Precision": precision},
                 },
                 {
                     "pass": True,
                     "score": recall,
-                    "reason": f"Recall is {recall}",
+                    "reason": f"召回率为 {recall}",
                     "named_scores": {"Recall": recall},
                 },
-                {"pass": True, "score": f1, "reason": f"F1 is {f1}", "named_scores": {"F1": f1}},
+                {"pass": True, "score": f1, "reason": f"F1 为 {f1}", "named_scores": {"F1": f1}},
             ],
         }
     except Exception as e:
         return {
-            "pass": False,  # if f1 > 0.3 we will pass, otherwise fail
+            "pass": False,  # 如果 f1 > 0.3 则通过，否则失败
             "score": f1,
-            "reason": f"Unexpected error: {str(e)}",
+            "reason": f"意外错误：{str(e)}",
             "componentResults": [
                 {
                     "pass": False,
                     "score": mrr,
-                    "reason": f"Unexpected error: {str(e)}",
+                    "reason": f"意外错误：{str(e)}",
                     "named_scores": {"MRR": mrr},
                 },
                 {
                     "pass": False,
                     "score": precision,
-                    "reason": f"Unexpected error: {str(e)}",
+                    "reason": f"意外错误：{str(e)}",
                     "named_scores": {"Precision": precision},
                 },
                 {
                     "pass": False,
                     "score": recall,
-                    "reason": f"Unexpected error: {str(e)}",
+                    "reason": f"意外错误：{str(e)}",
                     "named_scores": {"Recall": recall},
                 },
                 {
                     "pass": False,
                     "score": f1,
-                    "reason": f"Unexpected error: {str(e)}",
+                    "reason": f"意外错误：{str(e)}",
                     "named_scores": {"F1": f1},
                 },
             ],

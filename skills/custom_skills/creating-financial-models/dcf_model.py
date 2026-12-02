@@ -3,8 +3,9 @@
 使用自由现金流预测实现企业估值。
 """
 
+from typing import Any
+
 import numpy as np
-from typing import Dict, List, Any, Optional
 
 
 class DCFModel:
@@ -26,11 +27,11 @@ class DCFModel:
 
     def set_historical_financials(
         self,
-        revenue: List[float],
-        ebitda: List[float],
-        capex: List[float],
-        nwc: List[float],
-        years: List[int],
+        revenue: list[float],
+        ebitda: list[float],
+        capex: list[float],
+        nwc: list[float],
+        years: list[int],
     ):
         """
         设置历史财务数据。
@@ -55,11 +56,11 @@ class DCFModel:
     def set_assumptions(
         self,
         projection_years: int = 5,
-        revenue_growth: List[float] = None,
-        ebitda_margin: List[float] = None,
+        revenue_growth: list[float] = None,
+        ebitda_margin: list[float] = None,
         tax_rate: float = 0.25,
-        capex_percent: List[float] = None,
-        nwc_percent: List[float] = None,
+        capex_percent: list[float] = None,
+        nwc_percent: list[float] = None,
         terminal_growth: float = 0.03,
     ):
         """
@@ -108,7 +109,7 @@ class DCFModel:
         market_premium: float,
         cost_of_debt: float,
         debt_to_equity: float,
-        tax_rate: Optional[float] = None,
+        tax_rate: float | None = None,
     ) -> float:
         """
         计算加权平均资本成本（WACC）。
@@ -152,7 +153,7 @@ class DCFModel:
 
         return wacc
 
-    def project_cash_flows(self) -> Dict[str, List[float]]:
+    def project_cash_flows(self) -> dict[str, list[float]]:
         """
         基于假设预测未来现金流。
 
@@ -224,7 +225,7 @@ class DCFModel:
         return projections
 
     def calculate_terminal_value(
-        self, method: str = "growth", exit_multiple: Optional[float] = None
+        self, method: str = "growth", exit_multiple: float | None = None
     ) -> float:
         """
         使用永续增长法或退出倍数法计算终值。
@@ -264,8 +265,8 @@ class DCFModel:
         return terminal_value
 
     def calculate_enterprise_value(
-        self, terminal_method: str = "growth", exit_multiple: Optional[float] = None
-    ) -> Dict[str, Any]:
+        self, terminal_method: str = "growth", exit_multiple: float | None = None
+    ) -> dict[str, Any]:
         """
         通过贴现现金流计算企业价值。
 
@@ -318,7 +319,7 @@ class DCFModel:
 
     def calculate_equity_value(
         self, net_debt: float, cash: float = 0, shares_outstanding: float = 100
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         从企业价值计算股权价值。
 
@@ -353,7 +354,7 @@ class DCFModel:
         return equity_results
 
     def sensitivity_analysis(
-        self, variable1: str, range1: List[float], variable2: str, range2: List[float]
+        self, variable1: str, range1: list[float], variable2: str, range2: list[float]
     ) -> np.ndarray:
         """
         对估值进行双向敏感性分析。
@@ -450,7 +451,7 @@ class DCFModel:
 # 常见计算的辅助函数
 
 
-def calculate_beta(stock_returns: List[float], market_returns: List[float]) -> float:
+def calculate_beta(stock_returns: list[float], market_returns: list[float]) -> float:
     """
     从收益序列计算贝塔。
 
@@ -467,7 +468,7 @@ def calculate_beta(stock_returns: List[float], market_returns: List[float]) -> f
     return beta
 
 
-def calculate_fcf_cagr(fcf_series: List[float]) -> float:
+def calculate_fcf_cagr(fcf_series: list[float]) -> float:
     """
     计算FCF的复合年增长率。
 

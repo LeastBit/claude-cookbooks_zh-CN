@@ -1,243 +1,236 @@
-# Skills Cookbook - Claude Code Guide
+# Skills Cookbook - Claude Code 指南
 
-## Project Overview
+## 项目概览
 
-This is a comprehensive Jupyter notebook cookbook demonstrating Claude's Skills feature for document generation (Excel, PowerPoint, PDF). It's designed for developers learning to integrate Skills into their applications.
+这是一套综合性的 Jupyter notebook cookbook，用于演示 Claude 的 Skills 功能在文档生成（Excel、PowerPoint、PDF）方面的应用。它面向希望将 Skills 集成到自己应用中的开发者。
 
-## Quick Start Commands
+## 快速开始命令
 
-### Environment Setup
+### 环境配置
 ```bash
-# Create and activate virtual environment
+# 创建并激活虚拟环境
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate  # Windows 上：venv\Scripts\activate
 
-# Install dependencies (MUST use local whl for Skills support)
+# 安装依赖（为支持 Skills，必须使用本地 whl）
 pip install -r requirements.txt
 
-# Configure API key
+# 配置 API 密钥
 cp .env.example .env
-# Edit .env and add your ANTHROPIC_API_KEY
+# 编辑 .env 并添加您的 ANTHROPIC_API_KEY
 ```
 
-### Running Notebooks
+### 运行 Notebook
 ```bash
-# Launch Jupyter
+# 启动 Jupyter
 jupyter notebook
 
-# Or use VSCode with Jupyter extension
-# Make sure to select the venv kernel in VSCode: Cmd+Shift+P → "Python: Select Interpreter"
+# 或使用带有 Jupyter 扩展的 VSCode
+# 请确保在 VSCode 中选择 venv 内核：Cmd+Shift+P → "Python: Select Interpreter"
 ```
 
-### Testing & Verification
+### 测试与验证
 ```bash
-# Verify environment and SDK version
+# 验证环境和 SDK 版本
 python -c "import anthropic; print(f'SDK Version: {anthropic.__version__}')"
 
-# Check outputs directory for generated files
+# 检查 outputs 目录中生成的文件
 ls -lh outputs/
 ```
 
-## Architecture Overview
+## 架构概览
 
-### Directory Structure
+### 目录结构
 ```
 skills/
-├── notebooks/              # 3 progressive Jupyter notebooks
+├── notebooks/              # 3 个循序渐进的 Jupyter notebook
 │   ├── 01_skills_introduction.ipynb
-│   ├── 02_skills_financial_applications.ipynb  # WIP
-│   └── 03_skills_custom_development.ipynb      # WIP
-├── sample_data/           # Financial datasets for examples
-├── custom_skills/         # Custom skill development area
-├── outputs/               # Generated files (xlsx, pptx, pdf)
-├── file_utils.py          # Files API helper functions
-└── docs/                  # Implementation tracking
+│   ├── 02_skills_financial_applications.ipynb  # 进行中
+│   └── 03_skills_custom_development.ipynb      # 进行中
+├── sample_data/           # 示例所用的财务数据集
+├── custom_skills/         # 自定义技能开发区域
+├── outputs/               # 生成的文件（xlsx、pptx、pdf）
+├── file_utils.py          # Files API 辅助函数
+└── docs/                  # 实施进度跟踪
 ```
 
-### Key Technical Details
+### 关键技术细节
 
-**Beta API Requirements:**
-- All Skills functionality uses `client.beta.*` namespace
-- Required beta headers: `code-execution-2025-08-25`, `files-api-2025-04-14`, `skills-2025-10-02`
-- Must use `client.beta.messages.create()` with `container` parameter
-- Code execution tool (`code_execution_20250825`) is REQUIRED
-- Use pre-built Agent skills by referencing their `skill_id` or create and upload your own via the Skills API
+**Beta API 要求：**
+- 所有 Skills 功能都使用 `client.beta.*` 命名空间
+- 必需的 beta 请求头：`code-execution-2025-08-25`、`files-api-2025-04-14`、`skills-2025-10-02`
+- 必须使用带 `container` 参数的 `client.beta.messages.create()`
+- 必须启用代码执行工具（`code_execution_20250825`）
+- 通过 `skill_id` 引用预置的 Agent 技能，或通过 Skills API 创建并上传您自己的技能
 
-**Files API Integration:**
-- Skills generate files and return `file_id` attributes
-- Must use `client.beta.files.download()` to download files
-- Must use `client.beta.files.retrieve_metadata()` to get file info
-- Helper functions in `file_utils.py` handle extraction and download
+**Files API 集成：**
+- 技能会生成文件并返回 `file_id` 属性
+- 使用 `client.files.download()` 下载文件（在 SDK 2.x 中已正式可用；`client.beta.files` 仍然可用）
+- 使用 `client.files.retrieve_metadata()` 获取文件信息
+- `file_utils.py` 中的辅助函数负责提取和下载
 
-**Built-in Skills:**
-- `xlsx` - Excel workbooks with formulas and charts
-- `pptx` - PowerPoint presentations
-- `pdf` - PDF documents
-- `docx` - Word documents
+**内置技能：**
+- `xlsx` - 带公式和图表的 Excel 工作簿
+- `pptx` - PowerPoint 演示文稿
+- `pdf` - PDF 文档
+- `docx` - Word 文档
 
-## Development Gotchas
+## 开发中的坑
 
-### 1. SDK Version
-**Important**: Ensure you have the Anthropic SDK version 0.71.0 or later with Skills support
+### 1. SDK 版本
+**重要**：请确保使用 Anthropic SDK 2.0.0 或更高版本。在 2.x 中，Skills 和 Files API 均已正式可用（`client.skills`、`client.files`）；技能对象会暴露 `display_name` / `latest_version_id`，技能版本通过 `id` 指定。
 ```bash
-pip install anthropic>=0.71.0
-# Restart Jupyter kernel after installation if upgrading!
+pip install "anthropic>=2.0.0"
+# 如果进行了升级，安装后请重启 Jupyter 内核！
 ```
 
-### 2. Beta Namespace Required
-**Problem**: `container` parameter not recognized, files API fails
-**Solution**: Use `client.beta.messages.create()` and `client.beta.files.*`
+### 2. Skills 消息的 Beta 命名空间
+**问题**：`betas` 参数无法识别
+**解决方案**：对于需要传入 `betas=[...]` 的请求，使用 `client.beta.messages.create()`；下载文件使用 `client.files.download()`
 ```python
-# ❌ Wrong
-response = client.messages.create(container={...})
+# ❌ 错误
+response = client.messages.create(container={...}, betas=[...])
 content = client.files.content(file_id)
 
-# ✅ Correct
-response = client.beta.messages.create(container={...})
-content = client.beta.files.content(file_id)
+# ✅ 正确
+response = client.beta.messages.create(container={...}, betas=[...])
+content = client.files.download(file_id)
 ```
 
-### 3. Beta Headers Placement
-**Problem**: Setting Skills beta in default_headers requires code_execution on ALL requests
-**Solution**: Use `betas` parameter per-request instead
+### 3. Beta 请求头的位置
+**问题**：在 default_headers 中设置 Skills beta 会导致所有请求都要求 code_execution
+**解决方案**：改为按请求传入 `betas` 参数
 ```python
-# ❌ Wrong (affects all requests)
+# ❌ 错误（影响所有请求）
 client = Anthropic(default_headers={"anthropic-beta": "skills-2025-10-02"})
 
-# ✅ Correct (per-request)
+# ✅ 正确（按请求设置）
 response = client.beta.messages.create(
     betas=["code-execution-2025-08-25", "files-api-2025-04-14", "skills-2025-10-02"],
     ...
 )
 ```
 
-### 4. File ID Extraction
-**Problem**: Response structure differs from standard Messages API
-**Solution**: File IDs in `bash_code_execution_tool_result.content.content[0].file_id`
+### 4. 文件 ID 提取
+**问题**：响应结构与标准 Messages API 不同
+**解决方案**：文件 ID 位于 `bash_code_execution_tool_result.content.content[0].file_id`
 ```python
-# Use file_utils.extract_file_ids() - handles beta response structure
+# 使用 file_utils.extract_file_ids()——它会处理 beta 响应结构
 from file_utils import extract_file_ids, download_all_files
 file_ids = extract_file_ids(response)
 ```
 
-### 5. Files API Response Objects
-**Problem**: `'BinaryAPIResponse' object has no attribute 'content'`, `'FileMetadata' object has no attribute 'size'`
-**Solution**: Use `.read()` for file content and `.size_bytes` for file size
+### 5. Files API 响应对象
+**问题**：`'BinaryAPIResponse' object has no attribute 'content'`、`'FileMetadata' object has no attribute 'size'`
+**解决方案**：文件内容用 `.read()`，文件大小用 `.size_bytes`
 ```python
-# ❌ Wrong
-file_content = client.beta.files.download(file_id)
+# ❌ 错误
+file_content = client.files.download(file_id)
 with open(path, 'wb') as f:
-    f.write(file_content.content)  # No .content attribute!
+    f.write(file_content.content)  # 没有 .content 属性！
 
-# ✅ Correct
-file_content = client.beta.files.download(file_id)
+# ✅ 正确
+file_content = client.files.download(file_id)
 with open(path, 'wb') as f:
-    f.write(file_content.read())  # Use .read()
+    f.write(file_content.read())  # 使用 .read()
 
-# FileMetadata fields: id, filename, size_bytes (not size), mime_type, created_at, type, downloadable
-metadata = client.beta.files.retrieve_metadata(file_id)
-print(f"Size: {metadata.size_bytes} bytes")  # Use size_bytes, not size
+# FileMetadata 字段：id、filename、size_bytes（不是 size）、mime_type、created_at、type、downloadable、expires_at
+metadata = client.files.retrieve_metadata(file_id)
+print(f"Size: {metadata.size_bytes} bytes")  # 使用 size_bytes，而不是 size
 ```
 
-### 6. Jupyter Kernel Selection
-**Problem**: Wrong Python interpreter = wrong dependencies
-**Solution**: Always select venv kernel in VSCode/Jupyter
-- VSCode: Cmd+Shift+P → "Python: Select Interpreter" → select venv
-- Jupyter: Kernel → Change Kernel → select venv
+### 6. Jupyter 内核选择
+**问题**：Python 解释器选错 = 依赖不对
+**解决方案**：始终在 VSCode/Jupyter 中选择 venv 内核
+- VSCode：Cmd+Shift+P → "Python: Select Interpreter" → 选择 venv
+- Jupyter：Kernel → Change Kernel → 选择 venv
 
-### 7. Module Reload Required
-**Problem**: Changes to `file_utils.py` not reflected in running notebooks
-**Solution**: Restart kernel or reload module
+### 7. 需要重新加载模块
+**问题**：对 `file_utils.py` 的修改不会反映到正在运行的 notebook 中
+**解决方案**：重启内核或重新加载模块
 ```python
 import importlib
 importlib.reload(file_utils)
 ```
 
-### 8. Document Generation Times
-**Problem**: File creation takes longer than typical API calls, users may think cell is frozen
-**Actual Observed Times:**
-- Excel: ~2 minutes
-- PowerPoint: ~1-2 minutes (simple 2-3 slide presentations)
-- PDF: ~1-2 minutes
+### 8. 文档生成耗时
+**问题**：文件创建比常规 API 调用更慢，用户可能以为单元格卡住了
+**实际观测耗时：**
+- Excel：约 2 分钟
+- PowerPoint：约 1-2 分钟（简单的 2-3 页演示文稿）
+- PDF：约 1-2 分钟
 
-**Solution**: Add clear timing expectations before file creation cells
+**解决方案**：在文件创建单元格之前明确提示预期耗时
 ```markdown
-**⏱️ Note**: Excel generation typically takes 1-2 minutes.
-Be patient - the cell will show [*] while running!
+**⏱️ 注意**：Excel 生成通常需要 1-2 分钟。
+请耐心等待——运行期间单元格会显示 [*]！
 ```
-**Important**: Keep examples simple and focused. Generation times are consistent at 1-2 minutes for well-scoped examples.
+**重要**：保持示例简单、聚焦。对于范围明确的示例，生成时间稳定在 1-2 分钟。
 
-## Common Tasks
+## 常见任务
 
-### Adding a New Notebook Section
-1. Follow existing structure in `01_skills_introduction.ipynb`
-2. Include setup cell with imports and beta headers
-3. Show API call, response handling, file download
-4. Add error handling examples
-5. Update `docs/skills_cookbook_plan.md` checklist
+### 新增 Notebook 章节
+1. 遵循 `01_skills_introduction.ipynb` 中的既有结构
+2. 包含带导入和 beta 请求头的安装单元格
+3. 展示 API 调用、响应处理和文件下载
+4. 添加错误处理示例
+5. 更新 `docs/skills_cookbook_plan.md` 检查清单
 
-### Creating Sample Data
-1. Add realistic financial data to `sample_data/`
-2. Use CSV for tabular, JSON for structured
-3. Include headers and proper formatting
-4. Reference in notebook with pandas
-5. Keep file sizes reasonable (<100KB)
+### 创建示例数据
+1. 在 `sample_data/` 中添加贴近真实的财务数据
+2. 表格数据用 CSV，结构化数据用 JSON
+3. 包含表头和正确的格式
+4. 在 notebook 中用 pandas 引用
+5. 保持文件大小合理（<100KB）
 
-### Testing File Download
-1. Run notebook cell to generate file
-2. Check response for file_id
-3. Use `download_all_files()` helper
-4. Verify file in `outputs/` directory
-5. Open file in native app to validate
+### 测试文件下载
+1. 运行 notebook 单元格生成文件
+2. 检查响应中的 file_id
+3. 使用 `download_all_files()` 辅助函数
+4. 在 `outputs/` 目录中核对文件
+5. 用原生应用打开文件进行验证
 
-**Note**: Files are overwritten by default. You'll see `[overwritten]` in the download summary when a file already existed. Set `overwrite=False` to prevent this.
+**注意**：文件默认会被覆盖。如果文件已存在，下载摘要中会显示 `[overwritten]`。设置 `overwrite=False` 可避免覆盖。
 
-### Debugging API Errors
-1. Check SDK version: `anthropic.__version__` should be `0.69.0`
-2. Verify beta headers are passed per-request
-3. Ensure code_execution tool is included
-4. Check response structure with `print(response)`
-5. Look for error details in `response.stop_reason`
+### 调试 API 错误
+1. 检查 SDK 版本：`anthropic.__version__` 应为 `2.0.0` 或更高
+2. 确认 beta 请求头是按请求传递的
+3. 确保包含了 code_execution 工具
+4. 用 `print(response)` 检查响应结构
+5. 在 `response.stop_reason` 中查找错误细节
 
-## Testing Checklist
+## 测试检查清单
 
-Before committing notebook changes:
-- [ ] Restart kernel and run all cells
-- [ ] Verify all file downloads work
-- [ ] Check outputs/ for generated files
-- [ ] Validate files open correctly in native apps
-- [ ] Update skills_cookbook_plan.md checklist
-- [ ] Test in fresh virtual environment
+提交 notebook 修改之前：
+- [ ] 重启内核并运行所有单元格
+- [ ] 验证所有文件下载都正常工作
+- [ ] 检查 outputs/ 中生成的文件
+- [ ] 验证文件能在原生应用中正确打开
+- [ ] 更新 skills_cookbook_plan.md 检查清单
+- [ ] 在全新的虚拟环境中测试
 
-## Resources
+## 资源
 
-- **API Reference**: https://docs.claude.com/en/api/messages
-- **Files API**: https://docs.claude.com/en/api/files-content
-- **Skills Documentation**: https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview
+- **API 参考**：https://docs.claude.com/en/api/messages
+- **Files API**：https://docs.claude.com/en/api/files-content
+- **Skills 文档**：https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview
 
-## Project-Specific Notes
+## 项目专属说明
 
-- **Focus Domain**: Finance & Analytics with practical business applications
-- **Target Audience**: Intermediate developers and business analysts
-- **Notebook 1**: Complete and tested (file downloads working)
-- **Notebook 2**: Financial Applications - next priority
-- **Notebook 3**: Custom Skills Development - after Notebook 2
+- **聚焦领域**：金融与分析，配合实际的业务应用
+- **目标读者**：中级开发者和业务分析师
+- **Notebook 1**：已完成并测试通过（文件下载可用）
+- **Notebook 2**：金融应用——下一个优先事项
+- **Notebook 3**：自定义技能开发——在 Notebook 2 之后进行
 
-## Environment Variables
+## 环境变量
 
-Required in `.env`:
+`.env` 中必需：
 ```bash
 ANTHROPIC_API_KEY=your-api-key-here
 ```
 
-Optional (for advanced examples):
+可选（用于进阶示例）：
 ```bash
-ANTHROPIC_BASE_URL=https://api.anthropic.com  # If using proxy
+ANTHROPIC_BASE_URL=https://api.anthropic.com  # 如使用代理
 ```
-- # CRITICAL: File Editing on Windows ### ⚠️ MANDATORY: Always Use Backslashes on Windows for File Paths **When using Edit or MultiEdit tools on Windows, you MUST use backslashes (\) in file paths, NOT forward slashes (/).** #### ❌ WRONG - Will cause errors:
-Edit(file_path: "D:/repos/project/file.tsx", ...)
-MultiEdit(file_path: "D:/repos/project/file.tsx", ...)
-#### ✅ CORRECT - Always works:
-Edit(file_path: "D:\repos\project\file.tsx", ...)
-MultiEdit(file_path: "D:\repos\project\file.tsx", ...)
- 将文件翻译为中文 所有代码只翻译注释和print中的提示语句且保持代码逻辑不变 .ipynb单元格markdown需要翻译为中文 注意：不翻译pkl，yaml，json，csv，jsonl，db等等所有数据类型文件内容（如遇到txt 请先判断是否为程序所需输入数据还是用户文档）。所有文件本地化为中文，保持了代码逻辑不变，只翻译注释、提示文本和用户可读的文档内容。

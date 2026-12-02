@@ -15,7 +15,7 @@ from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient
 load_dotenv()
 
 
-def get_activity_text(msg) -> str | None:
+def get_activity_text(msg: Any) -> str | None:
     """从消息中提取活动文本"""
     try:
         if "Assistant" in msg.__class__.__name__:
@@ -31,7 +31,7 @@ def get_activity_text(msg) -> str | None:
     return None
 
 
-def print_activity(msg) -> None:
+def print_activity(msg: Any) -> None:
     """向控制台打印活动信息"""
     activity = get_activity_text(msg)
     if activity:
@@ -78,27 +78,34 @@ async def send_query(
         """
 
     # 构建带有可选输出样式的选项
-    options_dict = {
-        "model": "claude-sonnet-4-5",
-        "allowed_tools": [
-            "Task",  # 启用子代理委派
+    settings = None
+    if output_style:
+        settings = json.dumps({"outputStyle": output_style})
+
+    options = ClaudeAgentOptions(
+        model="claude-opus-5-5",
+        allowed_tools=[
+            "Agent",  # 启用子代理委派（在 claude-agent-sdk 0.2 之前名为 "Task"）
             "Read",
             "Write",
             "Edit",
             "Bash",
             "WebSearch",
         ],
-        "continue_conversation": continue_conversation,
-        "system_prompt": system_prompt,
-        "permission_mode": permission_mode,
-        "cwd": os.path.dirname(os.path.abspath(__file__)),
-    }
-
-    # 如果指定了输出样式则添加
-    if output_style:
-        options_dict["settings"] = json.dumps({"outputStyle": output_style})
-
-    options = ClaudeAgentOptions(**options_dict)
+        continue_conversation=continue_conversation,
+        system_prompt=system_prompt,
+        permission_mode=permission_mode,
+        cwd=os.path.dirname(os.path.abspath(__file__)),
+        settings=settings,
+        # 重要：setting_sources 必须包含 "project" 才能加载文件系统设置：
+        # - 来自 .claude/commands/ 的斜杠命令
+        # - CLAUDE.md 项目指令
+        # - 来自 .claude/agents/ 的子代理定义
+        # - 来自 .claude/settings.local.json 的钩子
+        # 显式列出这些来源可以避免把用户 ~/.claude 中的设置带入本次运行；
+        # 自 claude-agent-sdk 0.2 起，若不设置 setting_sources 则会加载所有来源。
+        setting_sources=["project", "local"],
+    )
 
     result = None
     messages = []  # 这是仅用于此代理轮次的附加消息

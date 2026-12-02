@@ -1,41 +1,42 @@
-import anthropic
-import os
 import json
-from typing import Dict, Union, Any
+import os
+from typing import Any
+
+import anthropic
 
 
 def llm_eval(summary, input):
     """
-    Evaluate summary using an LLM (Claude).
+    使用 LLM（Claude）评估摘要。
 
-    Args:
-    summary (str): The summary to evaluate.
-    input (str): The original text that was summarized.
+    参数：
+    summary (str)：待评估的摘要。
+    input (str)：被摘要的原始文本。
 
-    Returns:
-    bool: True if the average score is above the threshold, False otherwise.
+    返回：
+    bool：如果平均分高于阈值则返回 True，否则返回 False。
     """
     client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
 
-    # You could include an example here too and likely improve performance further!
-    prompt = f"""Evaluate the following summary based on these criteria:
-    1. Conciseness (1-5)
-    2. Accuracy (1-5)
-    3. Completeness (1-5)
-    4. Clarity (1-5)
-    5. Explanation - a general description of the way the summary is evaluatied
+    # 您也可以在这里加入一个示例，很可能能进一步提升效果！
+    prompt = f"""请根据以下标准评估下面的摘要：
+    1. 简洁性 (1-5)
+    2. 准确性 (1-5)
+    3. 完整性 (1-5)
+    4. 清晰度 (1-5)
+    5. 说明 - 对摘要被评估方式的一般性描述
 
-    Here are some things to think about as you go about grading.
+    以下是您在评分时需要考虑的一些问题。
 
-    1. Does the summary accurately capture the key provisions of the legal document?
-    2. Does the summary omit any important details from the legal document?
-    3. Does the summary contain any inaccuracies or misrepresentations of the legal document?
-    4. Does the summary fairly represent the legal document as a whole, or does it unduly emphasize certain provisions over others?
-    5. Does the summary accurately reflect the language and tone of the legal document?
-    6. Does the summary capture the key concepts and principles embodied in the legal document?
-    7. Does the summary omit any important ideas that should be captured to make decisions using the document?
-    
-    Provide a score for each criterion in JSON format. Here is the format you should follow always:
+    1. 摘要是否准确抓住了法律文档的关键条款？
+    2. 摘要是否遗漏了法律文档中的任何重要细节？
+    3. 摘要是否包含对法律文档的任何不准确之处或错误表述？
+    4. 摘要是否公正地呈现了法律文档的整体内容，还是过度强调了某些条款？
+    5. 摘要是否准确反映了法律文档的语言和语气？
+    6. 摘要是否抓住了法律文档中体现的关键概念和原则？
+    7. 摘要是否遗漏了利用该文档做决策时应当包含的任何重要想法？
+
+    请以 JSON 格式为每项标准提供分数，并且只回复 <json> 块。以下是您应始终遵循的格式：
 
     <json>
     {{
@@ -43,36 +44,42 @@ def llm_eval(summary, input):
     "accuracy": <number>,
     "completeness": <number>,
     "clarity": <number>,
-    "explanation": <string>,
+    "explanation": <string>
     }}
     </json>
 
-    Original Text: {input}
-    
-    Summary to Evaluate: {summary}
-    
-    Evaluation (JSON format):"""
+    原始文本：{input}
+
+    待评估摘要：{summary}
+
+    评估（JSON 格式）："""
 
     response = client.messages.create(
-        model="claude-sonnet-4-5",
+        model="claude-sonnet-5-5",
         max_tokens=1000,
-        temperature=0,
-        messages=[{"role": "user", "content": prompt}, {"role": "assistant", "content": "<json>"}],
+        messages=[{"role": "user", "content": prompt}],
         stop_sequences=["</json>"],
     )
 
-    evaluation = json.loads(response.content[0].text)
-    # Filter out non-numeric values and calculate the average
+    # 按类型读取文本块（当前模型可能在开头返回一个思考块）。回复会把对象包裹在 <json> 标签中
+    # （停止序列会截掉结束标签），并且可能带有前言或代码围栏，
+    # 因此解析最外层的 {...} 块。
+    text = "".join(block.text for block in response.content if block.type == "text")
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError(f"评分器响应中没有 JSON 对象：{text[:200]!r}")
+    evaluation = json.loads(text[start : end + 1])
+    # 过滤掉非数值项并计算平均值
     numeric_values = [value for key, value in evaluation.items() if isinstance(value, (int, float))]
     avg_score = sum(numeric_values) / len(numeric_values)
     return avg_score, evaluation["explanation"]
 
 
-def get_assert(output: str, context, threshold=0.5) -> Union[bool, float, Dict[str, Any]]:
+def get_assert(output: str, context, threshold=0.5) -> bool | float | dict[str, Any]:
     input = context["vars"]["input"]
     score, evaluation = llm_eval(output, input)
 
-    # 4 different dimensions we measure performance on
+    # 我们从 4 个不同维度衡量表现
     normalized_score = score / 4
 
     if normalized_score >= threshold:

@@ -3,7 +3,7 @@ name: talent-scan
 description: Scan the talent market for specific roles and provide hiring recommendations
 ---
 
-使用招聘专员子代理对{{args}}进行人才市场扫描。
+使用招聘专员子代理对 $ARGUMENTS 进行人才市场扫描。
 
 分析和报告：
 1. 目标市场的人才可用性

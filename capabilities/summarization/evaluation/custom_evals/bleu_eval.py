@@ -1,8 +1,9 @@
-import numpy as np
-from typing import Dict, Union, Any
+from typing import Any
+
 import nltk
-from nltk.translate.bleu_score import sentence_bleu
+import numpy as np
 from nltk.tokenize import word_tokenize
+from nltk.translate.bleu_score import sentence_bleu
 
 # 下载所需的NLTK数据
 nltk.download("punkt", quiet=True)
@@ -10,15 +11,15 @@ nltk.download("punkt", quiet=True)
 
 def nltk_bleu_eval(output, ground_truth) -> float:
     """
-    使用NLTK计算BLEU分数并与阈值进行比较。
+    使用 NLTK 计算 BLEU 分数并与阈值进行比较。
 
-    Args:
+    参数：
     output (str): 要评估的输出。
     ground_truth (str): 基准真相输出。
-    threshold (float): BLEU分数的阈值（默认：0.5）。
+    threshold (float): BLEU 分数的阈值（默认：0.5）。
 
-    Returns:
-    tuple: (float, bool) - BLEU分数以及是否通过阈值。
+    返回：
+    tuple: (float, bool) - BLEU 分数以及是否通过阈值。
     """
     # 对摘要进行分词
     output_tokens = word_tokenize(output.lower())
@@ -49,7 +50,7 @@ def nltk_bleu_eval(output, ground_truth) -> float:
     return bleu_score_float
 
 
-def get_assert(output: str, context, threshold=0.3) -> Union[bool, float, Dict[str, Any]]:
+def get_assert(output: str, context, threshold=0.3) -> bool | float | dict[str, Any]:
     ground_truth = context["vars"]["ground_truth"]
     score = nltk_bleu_eval(output, ground_truth)
 

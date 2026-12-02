@@ -1,18 +1,19 @@
-from anthropic import Anthropic
 import os
 import re
+
+from anthropic import Anthropic
 
 client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
 
 
-def llm_call(prompt: str, system_prompt: str = "", model="claude-sonnet-4-5") -> str:
+def llm_call(prompt: str, system_prompt: str = "", model="claude-sonnet-5-5") -> str:
     """
     使用给定的提示调用模型并返回响应。
 
     参数:
         prompt (str): 发送给模型的用户提示。
         system_prompt (str, 可选): 发送给模型的系统提示。默认为""。
-        model (str, 可选): 用于调用的模型。默认为"claude-sonnet-4-5"。
+        model (str, 可选): 用于调用的模型。默认为"claude-sonnet-5-5"。
 
     返回:
         str: 来自语言模型的响应。
@@ -24,9 +25,8 @@ def llm_call(prompt: str, system_prompt: str = "", model="claude-sonnet-4-5") ->
         max_tokens=4096,
         system=system_prompt,
         messages=messages,
-        temperature=0.1,
     )
-    return response.content[0].text
+    return "".join(block.text for block in response.content if block.type == "text")
 
 
 def extract_xml(text: str, tag: str) -> str:

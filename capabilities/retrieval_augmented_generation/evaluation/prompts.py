@@ -1,15 +1,15 @@
 import json
 import os
-from typing import List, Dict, Tuple
-from vectordb import VectorDB, SummaryIndexedVectorDB
+
 from anthropic import Anthropic
+from vectordb import SummaryIndexedVectorDB, VectorDB
 
 client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
 # 初始化向量数据库
 db = VectorDB("anthropic_docs")
-# 加载Claude文档
-with open("../data/anthropic_docs.json", "r") as f:
+# 加载 Claude 文档
+with open("../data/anthropic_docs.json") as f:
     anthropic_docs = json.load(f)
 db.load_data(anthropic_docs)
 
@@ -44,8 +44,8 @@ def answer_query_base(context):
 
 # 初始化向量数据库
 db_summary = SummaryIndexedVectorDB("anthropic_docs_summaries")
-# 加载Claude文档
-with open("../data/anthropic_summary_indexed_docs.json", "r") as f:
+# 加载 Claude 文档
+with open("../data/anthropic_summary_indexed_docs.json") as f:
     anthropic_docs_summaries = json.load(f)
 db_summary.load_data(anthropic_docs_summaries)
 
@@ -80,13 +80,13 @@ def answer_query_level_two(context):
 
 # 初始化向量数据库
 db_rerank = SummaryIndexedVectorDB("anthropic_docs_rerank")
-# 加载Claude文档
-with open("../data/anthropic_summary_indexed_docs.json", "r") as f:
+# 加载 Claude 文档
+with open("../data/anthropic_summary_indexed_docs.json") as f:
     anthropic_docs_summaries = json.load(f)
 db_rerank.load_data(anthropic_docs_summaries)
 
 
-def _rerank_results(query: str, results: List[Dict], k: int = 5) -> List[Dict]:
+def _rerank_results(query: str, results: list[dict], k: int = 5) -> list[dict]:
     # 准备带索引的摘要
     summaries = []
     print(len(results))
@@ -107,23 +107,20 @@ def _rerank_results(query: str, results: List[Dict], k: int = 5) -> List[Dict]:
     {joined_summaries}
 
     仅输出{k}个最相关文档的索引，按相关性排序，用逗号分隔，用XML标签括起来：
-    <relevant_indices>put the numbers of your indices here, seeparted by commas</relevant_indices>
+    <relevant_indices>在此处填写您的索引编号，用逗号分隔</relevant_indices>
     """
     try:
         response = client.messages.create(
-            model="claude-haiku-4-5",
-            max_tokens=50,
-            messages=[
-                {"role": "user", "content": prompt},
-                {"role": "assistant", "content": "<relevant_indices>"},
-            ],
-            temperature=0,
+            model="claude-haiku-5-5",
+            max_tokens=1024,
+            messages=[{"role": "user", "content": prompt}],
             stop_sequences=["</relevant_indices>"],
         )
 
-        # 从响应中提取索引
-        response_text = response.content[0].text.strip()
-        indices_str = response_text
+        # 回复可能以思考块开头；读取文本块，并保留起始标签之后的内容
+        # （停止序列会截掉结束标签）。
+        response_text = "".join(b.text for b in response.content if b.type == "text").strip()
+        indices_str = response_text.split("<relevant_indices>")[-1].strip()
         relevant_indices = []
         for idx in indices_str.split(","):
             try:
@@ -155,7 +152,7 @@ def _rerank_results(query: str, results: List[Dict], k: int = 5) -> List[Dict]:
         return results[:k]
 
 
-def _retrieve_advanced(query: str, k: int = 3, initial_k: int = 20) -> Tuple[List[Dict], str]:
+def _retrieve_advanced(query: str, k: int = 3, initial_k: int = 20) -> tuple[list[dict], str]:
     # 第1步：获取初始结果
     initial_results = db_rerank.search(query, k=initial_k)
 
@@ -173,7 +170,7 @@ def _retrieve_advanced(query: str, k: int = 3, initial_k: int = 20) -> Tuple[Lis
     return reranked_results, new_context
 
 
-# answer_query_advanced函数保持不变
+# answer_query_advanced 函数保持不变
 def answer_query_level_three(context):
     input_query = context["vars"]["query"]
     documents, document_context = _retrieve_advanced(input_query)

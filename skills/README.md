@@ -172,7 +172,7 @@ client = Anthropic(api_key="your-api-key")
 
 # 步骤1：使用技能创建文件
 response = client.messages.create(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-sonnet-5-5",
     max_tokens=4096,
     container={
         "skills": [
@@ -197,7 +197,7 @@ for block in response.content:
 
 # 步骤3：使用Files API下载文件
 if file_id:
-    file_content = client.beta.files.download(file_id=file_id)
+    file_content = client.files.download(file_id=file_id)
 
     # 步骤4：保存到磁盘
     with open("outputs/budget.xlsx", "wb") as f:
@@ -208,23 +208,25 @@ if file_id:
 
 ### Files API方法
 
+Files API 在 Anthropic SDK 2.x 中已正式可用（GA），因此这些调用位于 `client.files` 上（旧的 `client.beta.files` 命名空间仍然可用）。
+
 ```python
 # 下载文件内容（二进制）
-content = client.beta.files.download(file_id="file_abc123...")
+content = client.files.download(file_id="file_abc123...")
 with open("output.xlsx", "wb") as f:
     f.write(content.read())  # 使用.read()而不是.content
 
 # 获取文件元数据
-info = client.beta.files.retrieve_metadata(file_id="file_abc123...")
+info = client.files.retrieve_metadata(file_id="file_abc123...")
 print(f"Filename: {info.filename}, Size: {info.size_bytes} bytes")  # 使用size_bytes而不是size
 
 # 列出所有文件
-files = client.beta.files.list()
+files = client.files.list()
 for file in files.data:
     print(f"{file.filename} - {file.created_at}")
 
 # 删除文件
-client.beta.files.delete(file_id="file_abc123...")
+client.files.delete(file_id="file_abc123...")
 ```
 
 **重要提示：**

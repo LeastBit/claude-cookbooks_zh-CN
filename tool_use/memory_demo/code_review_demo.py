@@ -12,19 +12,17 @@
 """
 
 import os
-from typing import Any, Dict, List
+import sys
+from pathlib import Path
+from typing import Any
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
-
-import sys
-from pathlib import Path
 
 # 添加父目录到路径以导入 memory_tool
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from memory_tool import MemoryToolHandler
-
 
 # 加载环境变量
 load_dotenv()
@@ -66,12 +64,12 @@ class CodeReviewAssistant:
         """
         初始化代码审查助手。
 
-        Args:
+        参数：
             memory_storage_path: 记忆存储路径
         """
-        self.client = Anthropic(api_key=API_KEY)
+        self.client = Anthropic()
         self.memory_handler = MemoryToolHandler(base_path=memory_storage_path)
-        self.messages: List[Dict[str, Any]] = []
+        self.messages: list[dict[str, Any]] = []
 
     def _create_system_prompt(self) -> str:
         """创建带有记忆指令的系统提示。"""
@@ -97,16 +95,16 @@ class CodeReviewAssistant:
             return result.get("success") or result.get("error", "未知错误")
         return f"未知工具: {tool_use.name}"
 
-    def review_code(self, code: str, filename: str, description: str = "") -> Dict[str, Any]:
+    def review_code(self, code: str, filename: str, description: str = "") -> dict[str, Any]:
         """
         使用记忆增强分析审查代码。
 
-        Args:
+        参数：
             code: 要审查的代码
             filename: 被审查文件的名称
             description: 可选的查找内容描述
 
-        Returns:
+        返回：
             包含审查结果和元数据的字典
         """
         # 构建用户消息
@@ -152,7 +150,17 @@ class CodeReviewAssistant:
             final_text = []
 
             for content in response.content:
-                if content.type == "text":
+                if content.type == "thinking":
+                    # 将 thinking 块连同签名原样传回，以确保模型产生这些块时
+                    # 工具使用循环仍然有效。
+                    assistant_content.append(
+                        {
+                            "type": "thinking",
+                            "thinking": content.thinking,
+                            "signature": content.signature,
+                        }
+                    )
+                elif content.type == "text":
                     assistant_content.append({"type": "text", "text": content.text})
                     final_text.append(content.text)
                 elif content.type == "tool_use":
@@ -212,7 +220,7 @@ def run_session_1() -> None:
     assistant = CodeReviewAssistant()
 
     # 读取示例代码
-    with open("memory_demo/sample_code/web_scraper_v1.py", "r") as f:
+    with open("memory_demo/sample_code/web_scraper_v1.py") as f:
         code = f.read()
 
     print("\n📋 正在审查 web_scraper_v1.py...")
@@ -227,7 +235,7 @@ def run_session_1() -> None:
 
     print("\n🤖 Claude 的审查:\n")
     print(result["review"])
-    print(f"\n📊 使用的输入令牌: {result['input_tokens']:,}")
+    print(f"\n📊 使用的输入 token: {result['input_tokens']:,}")
 
     if result["context_edits"]:
         print(f"\n🧹 应用的上下文编辑: {result['context_edits']}")
@@ -245,7 +253,7 @@ def run_session_2() -> None:
     assistant = CodeReviewAssistant()
 
     # 读取具有类似错误的不同示例代码
-    with open("memory_demo/sample_code/api_client_v1.py", "r") as f:
+    with open("memory_demo/sample_code/api_client_v1.py") as f:
         code = f.read()
 
     print("\n📋 正在审查 api_client_v1.py...")
@@ -260,7 +268,7 @@ def run_session_2() -> None:
 
     print("\n🤖 Claude 的审查:\n")
     print(result["review"])
-    print(f"\n📊 使用的输入令牌: {result['input_tokens']:,}")
+    print(f"\n📊 使用的输入 token: {result['input_tokens']:,}")
 
     print("\n✅ 会话 2 完成 - Claude 更快地应用了学习到的模式！\n")
 
@@ -274,7 +282,7 @@ def run_session_3() -> None:
     assistant = CodeReviewAssistant()
 
     # 读取数据处理代码（有多个问题）
-    with open("memory_demo/sample_code/data_processor_v1.py", "r") as f:
+    with open("memory_demo/sample_code/data_processor_v1.py") as f:
         code = f.read()
 
     print("\n📋 正在审查 data_processor_v1.py...")
@@ -289,14 +297,14 @@ def run_session_3() -> None:
 
     print("\n🤖 Claude 的审查:\n")
     print(result["review"])
-    print(f"\n📊 使用的输入令牌: {result['input_tokens']:,}")
+    print(f"\n📊 使用的输入 token: {result['input_tokens']:,}")
 
     if result["context_edits"]:
         print("\n🧹 应用的上下文管理:")
         for edit in result["context_edits"]:
             print(f"  - 类型: {getattr(edit, 'type', 'unknown')}")
             print(f"  - 清除的工具使用: {getattr(edit, 'cleared_tool_uses', 0)}")
-            print(f"  - 保存的令牌: {getattr(edit, 'cleared_input_tokens', 0):,}")
+            print(f"  - 保存的 token: {getattr(edit, 'cleared_input_tokens', 0):,}")
 
     print("\n✅ 会话 3 完成 - 上下文编辑保持了对话的可管理性！\n")
 

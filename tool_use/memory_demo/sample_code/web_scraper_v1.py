@@ -4,7 +4,7 @@
 """
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from typing import List, Dict, Any
+from typing import Any
 
 import requests
 
@@ -17,7 +17,7 @@ class WebScraper:
         self.results = []  # 错误: 多个线程访问的共享可变状态!
         self.failed_urls = []  # 错误: 另一个竞态条件!
 
-    def fetch_url(self, url: str) -> Dict[str, Any]:
+    def fetch_url(self, url: str) -> dict[str, Any]:
         """获取单个 URL 并返回结果。"""
         try:
             response = requests.get(url, timeout=5)
@@ -30,7 +30,7 @@ class WebScraper:
         except requests.exceptions.RequestException as e:
             return {"url": url, "error": str(e)}
 
-    def scrape_urls(self, urls: List[str]) -> List[Dict[str, Any]]:
+    def scrape_urls(self, urls: list[str]) -> list[dict[str, Any]]:
         """
         并发抓取多个 URL。
 
@@ -51,7 +51,7 @@ class WebScraper:
 
         return self.results
 
-    def get_stats(self) -> Dict[str, int]:
+    def get_stats(self) -> dict[str, int]:
         """获取抓取统计。"""
         return {
             "total_results": len(self.results),

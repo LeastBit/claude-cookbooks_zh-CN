@@ -4,7 +4,7 @@
 """
 
 import asyncio
-from typing import List, Dict, Any
+from typing import Any
 
 import aiohttp
 
@@ -17,7 +17,7 @@ class AsyncAPIClient:
         self.responses = []  # 错误: 从多个协程访问共享状态!
         self.error_count = 0  # 错误: 计数器递增的竞态条件!
 
-    async def fetch_endpoint(self, session: aiohttp.ClientSession, endpoint: str) -> Dict[str, Any]:
+    async def fetch_endpoint(self, session: aiohttp.ClientSession, endpoint: str) -> dict[str, Any]:
         """获取单个端点。"""
         url = f"{self.base_url}/{endpoint}"
         try:
@@ -34,7 +34,7 @@ class AsyncAPIClient:
                 "error": str(e),
             }
 
-    async def fetch_all(self, endpoints: List[str]) -> List[Dict[str, Any]]:
+    async def fetch_all(self, endpoints: list[str]) -> list[dict[str, Any]]:
         """
         并发获取多个端点。
 
@@ -57,7 +57,7 @@ class AsyncAPIClient:
 
         return self.responses
 
-    def get_summary(self) -> Dict[str, Any]:
+    def get_summary(self) -> dict[str, Any]:
         """获取汇总统计。"""
         return {
             "total_responses": len(self.responses),

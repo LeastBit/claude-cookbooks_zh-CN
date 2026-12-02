@@ -1,6 +1,7 @@
+import json
 import os
 import pickle
-import json
+
 import numpy as np
 import voyageai
 
@@ -47,7 +48,7 @@ class VectorDB:
             self.query_cache[query] = query_embedding
 
         if not self.embeddings:
-            raise ValueError("No data loaded in the vector database.")
+            raise ValueError("向量数据库中没有加载数据。")
 
         similarities = np.dot(self.embeddings, query_embedding)
         top_indices = np.argsort(similarities)[::-1]
@@ -132,7 +133,7 @@ class SummaryIndexedVectorDB:
             self.query_cache[query] = query_embedding
 
         if not self.embeddings:
-            raise ValueError("No data loaded in the vector database.")
+            raise ValueError("向量数据库中没有加载数据。")
 
         similarities = np.dot(self.embeddings, query_embedding)
         top_indices = np.argsort(similarities)[::-1]

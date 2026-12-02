@@ -7,7 +7,7 @@ import json
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import Any
 
 
 class DataProcessor:
@@ -20,10 +20,10 @@ class DataProcessor:
         self.errors = {}  # 错误: 无锁的共享字典
         self.lock = threading.Lock()  # 可用但未使用!
 
-    def process_file(self, file_path: str) -> Dict[str, Any]:
+    def process_file(self, file_path: str) -> dict[str, Any]:
         """处理单个文件。"""
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 data = json.load(f)
 
             # 模拟一些处理
@@ -38,7 +38,7 @@ class DataProcessor:
         except Exception as e:
             return {"file": file_path, "error": str(e)}
 
-    def process_batch(self, file_paths: List[str]) -> List[Dict[str, Any]]:
+    def process_batch(self, file_paths: list[str]) -> list[dict[str, Any]]:
         """
         并发处理多个文件。
 
@@ -66,7 +66,7 @@ class DataProcessor:
 
         return self.results
 
-    def get_statistics(self) -> Dict[str, Any]:
+    def get_statistics(self) -> dict[str, Any]:
         """
         获取处理统计。
 
@@ -121,7 +121,7 @@ class SharedCache:
         """在缓存中设置 - 字典修改的竞态条件。"""
         self.cache[key] = value  # 错误: 字典访问未同步!
 
-    def get_stats(self) -> Dict[str, Any]:
+    def get_stats(self) -> dict[str, Any]:
         """获取缓存统计 - 可能不一致。"""
         total = self.hit_count + self.miss_count
         return {

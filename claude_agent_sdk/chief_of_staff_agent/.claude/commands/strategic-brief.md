@@ -3,7 +3,7 @@ name: strategic-brief
 description: Generate a comprehensive strategic brief by coordinating analysis from both financial and talent perspectives
 ---
 
-创建关于{{args}}的战略简报。
+创建关于 $ARGUMENTS 的战略简报。
 
 与财务分析师和招聘专员子代理协调，提供：
 

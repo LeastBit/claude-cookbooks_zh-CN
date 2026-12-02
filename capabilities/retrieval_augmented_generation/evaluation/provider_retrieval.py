@@ -1,13 +1,13 @@
 import json
 import os
-from typing import List, Dict
-from vectordb import VectorDB, SummaryIndexedVectorDB
+
 from anthropic import Anthropic
+from vectordb import SummaryIndexedVectorDB, VectorDB
 
 # 初始化向量数据库
 db = VectorDB("anthropic_docs")
-# 加载Claude文档
-with open("../data/anthropic_docs.json", "r") as f:
+# 加载 Claude 文档
+with open("../data/anthropic_docs.json") as f:
     anthropic_docs = json.load(f)
 db.load_data(anthropic_docs)
 
@@ -25,8 +25,8 @@ def retrieve_base(query, options, context):
 
 # 初始化向量数据库
 db_summary = SummaryIndexedVectorDB("anthropic_docs_summaries")
-# 加载Claude文档
-with open("../data/anthropic_summary_indexed_docs.json", "r") as f:
+# 加载 Claude 文档
+with open("../data/anthropic_summary_indexed_docs.json") as f:
     anthropic_docs_summaries = json.load(f)
 db_summary.load_data(anthropic_docs_summaries)
 
@@ -42,7 +42,7 @@ def retrieve_level_two(query, options, context):
     return result
 
 
-def _rerank_results(query: str, results: List[Dict], k: int = 3) -> List[Dict]:
+def _rerank_results(query: str, results: list[dict], k: int = 3) -> list[dict]:
     # 准备带索引的摘要
     summaries = []
     print(len(results))
@@ -63,25 +63,22 @@ def _rerank_results(query: str, results: List[Dict], k: int = 3) -> List[Dict]:
     {joined_summaries}
 
     仅输出{k}个最相关文档的索引，按相关性排序，用逗号分隔，用XML标签括起来：
-    <relevant_indices>put the numbers of your indices here, seeparted by commas</relevant_indices>
+    <relevant_indices>在此处填写您的索引编号，用逗号分隔</relevant_indices>
     """
 
     client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
     try:
+        # 使用 Haiku 重排序，与 notebook 中的检索步骤保持一致：这项任务简短，
+        # 因此更快也更便宜。不使用预填充或 temperature：当前模型会拒绝这两种参数。
         response = client.messages.create(
-            model="claude-sonnet-4-5",
-            max_tokens=50,
-            messages=[
-                {"role": "user", "content": prompt},
-                {"role": "assistant", "content": "<relevant_indices>"},
-            ],
-            temperature=0,
+            model="claude-haiku-5-5",
+            max_tokens=1024,
+            messages=[{"role": "user", "content": prompt}],
             stop_sequences=["</relevant_indices>"],
         )
 
-        # 从响应中提取索引
-        response_text = response.content[0].text.strip()
-        indices_str = response_text
+        response_text = "".join(b.text for b in response.content if b.type == "text").strip()
+        indices_str = response_text.split("<relevant_indices>")[-1].strip()
         relevant_indices = []
         for idx in indices_str.split(","):
             try:
@@ -115,8 +112,8 @@ def _rerank_results(query: str, results: List[Dict], k: int = 3) -> List[Dict]:
 
 # 初始化向量数据库
 db_rerank = SummaryIndexedVectorDB("anthropic_docs_summaries_rerank")
-# 加载Claude文档
-with open("../data/anthropic_summary_indexed_docs.json", "r") as f:
+# 加载 Claude 文档
+with open("../data/anthropic_summary_indexed_docs.json") as f:
     anthropic_docs_summaries = json.load(f)
 db_rerank.load_data(anthropic_docs_summaries)
 

@@ -18,3 +18,5 @@ Erik Schluntz 和 Barry Zhang 的[构建高效代理](https://anthropic.com/rese
 - [基本工作流程](basic_workflows.ipynb)
 - [评估器-优化器工作流程](evaluator_optimizer.ipynb)
 - [协调器-工作者工作流程](orchestrator_workers.ipynb)
+- [异步多智能体编排](async_multi_agent_orchestration.ipynb)
+- [延迟压力与预算约束下的多智能体团队](latency_multi_agent.ipynb)

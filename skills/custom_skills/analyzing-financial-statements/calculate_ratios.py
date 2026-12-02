@@ -4,13 +4,13 @@
 """
 
 import json
-from typing import Dict, Any
+from typing import Any
 
 
 class FinancialRatioCalculator:
     """从财务报表数据计算财务比率。"""
 
-    def __init__(self, financial_data: Dict[str, Any]):
+    def __init__(self, financial_data: dict[str, Any]):
         """
         使用财务报表数据初始化。
 
@@ -29,7 +29,7 @@ class FinancialRatioCalculator:
             return default
         return numerator / denominator
 
-    def calculate_profitability_ratios(self) -> Dict[str, float]:
+    def calculate_profitability_ratios(self) -> dict[str, float]:
         """计算盈利能力比率。"""
         ratios = {}
 
@@ -57,7 +57,7 @@ class FinancialRatioCalculator:
 
         return ratios
 
-    def calculate_liquidity_ratios(self) -> Dict[str, float]:
+    def calculate_liquidity_ratios(self) -> dict[str, float]:
         """计算流动性比率。"""
         ratios = {}
 
@@ -78,7 +78,7 @@ class FinancialRatioCalculator:
 
         return ratios
 
-    def calculate_leverage_ratios(self) -> Dict[str, float]:
+    def calculate_leverage_ratios(self) -> dict[str, float]:
         """计算杠杆/偿债能力比率。"""
         ratios = {}
 
@@ -102,7 +102,7 @@ class FinancialRatioCalculator:
 
         return ratios
 
-    def calculate_efficiency_ratios(self) -> Dict[str, float]:
+    def calculate_efficiency_ratios(self) -> dict[str, float]:
         """计算效率/活动比率。"""
         ratios = {}
 
@@ -126,7 +126,7 @@ class FinancialRatioCalculator:
 
         return ratios
 
-    def calculate_valuation_ratios(self) -> Dict[str, float]:
+    def calculate_valuation_ratios(self) -> dict[str, float]:
         """计算估值比率。"""
         ratios = {}
 
@@ -164,7 +164,7 @@ class FinancialRatioCalculator:
 
         return ratios
 
-    def calculate_all_ratios(self) -> Dict[str, Any]:
+    def calculate_all_ratios(self) -> dict[str, Any]:
         """计算所有财务比率。"""
         return {
             "profitability": self.calculate_profitability_ratios(),
@@ -239,7 +239,7 @@ class FinancialRatioCalculator:
             return f"{value:.2f}"
 
 
-def calculate_ratios_from_data(financial_data: Dict[str, Any]) -> Dict[str, Any]:
+def calculate_ratios_from_data(financial_data: dict[str, Any]) -> dict[str, Any]:
     """
     从财务数据计算所有比率的主要函数。
 
@@ -270,7 +270,7 @@ def calculate_ratios_from_data(financial_data: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def generate_summary(ratios: Dict[str, Any]) -> str:
+def generate_summary(ratios: dict[str, Any]) -> str:
     """生成财务分析的文本摘要。"""
     summary_parts = []
 

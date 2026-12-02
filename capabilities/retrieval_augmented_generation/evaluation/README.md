@@ -32,7 +32,7 @@
         - 这些函数与`guide.ipynb`中使用的函数相同，只是它们不调用Claude API，而是仅返回提示。然后Promptfoo处理调用API和存储结果的编排。
         - 您可以在[这里](https://www.promptfoo.dev/docs/configuration/parameters#prompt-functions)了解更多关于提示函数的信息。使用python使我们能够重用RAG所需的VectorDB类，这定义在`vectordb.py`中。
 - 提供者
-    - 使用Promptfoo，您可以连接到来自不同平台的许多不同LLM，更多信息请参见[这里](https://www.promptfoo.dev/docs/providers)。在`guide.ipynb`中，我们使用Haiku，默认温度为0.0。我们将使用Promptfoo实验不同的模型。
+    - 使用Promptfoo，您可以连接到来自不同平台的许多不同LLM，更多信息请参见[这里](https://www.promptfoo.dev/docs/providers)。在`guide.ipynb`中，我们使用默认采样设置的 Claude Haiku。我们将使用Promptfoo实验不同的模型。
 - 测试
     - 我们将使用与`guide.ipynb`中相同的数据。我们将其拆分为`end_to_end_dataset.csv`和`retrieval_dataset.csv`，并为每个数据集添加了`__expected`列，这使我们能够为每一行自动运行断言
     - Promptfoo有广泛的内置测试，可在[这里](https://www.promptfoo.dev/docs/configuration/expected-outputs/deterministic)找到。

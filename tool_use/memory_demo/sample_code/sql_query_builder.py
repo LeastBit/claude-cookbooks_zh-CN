@@ -3,13 +3,10 @@
 演示 SQL 查询中的危险字符串格式化。
 """
 
-from typing import List, Optional
-
-
 class UserDatabase:
     """简单的数据库接口（模拟）。"""
 
-    def execute(self, query: str) -> List[dict]:
+    def execute(self, query: str) -> list[dict]:
         """模拟执行 - 仅返回查询以供检查。"""
         print(f"正在执行: {query}")
         return []
@@ -21,7 +18,7 @@ class QueryBuilder:
     def __init__(self, db: UserDatabase):
         self.db = db
 
-    def get_user_by_name(self, username: str) -> Optional[dict]:
+    def get_user_by_name(self, username: str) -> dict | None:
         """
         通过用户名获取用户。
 
@@ -33,7 +30,7 @@ class QueryBuilder:
         results = self.db.execute(query)
         return results[0] if results else None
 
-    def get_user_by_name_safe(self, username: str) -> Optional[dict]:
+    def get_user_by_name_safe(self, username: str) -> dict | None:
         """使用参数化查询的安全版本。"""
         # 使用参数化查询（这是概念的伪代码）
         query = "SELECT * FROM users WHERE username = ?"
@@ -41,7 +38,7 @@ class QueryBuilder:
         print(f"带有参数的安全查询: {query}, 参数: ({username},)")
         return None
 
-    def search_users(self, search_term: str, limit: int = 10) -> List[dict]:
+    def search_users(self, search_term: str, limit: int = 10) -> list[dict]:
         """
         通过术语搜索用户。
 
@@ -63,7 +60,7 @@ class QueryBuilder:
         self.db.execute(query)
         return True
 
-    def get_users_by_role(self, role: str, order_by: str = "name") -> List[dict]:
+    def get_users_by_role(self, role: str, order_by: str = "name") -> list[dict]:
         """
         通过角色获取用户。
 

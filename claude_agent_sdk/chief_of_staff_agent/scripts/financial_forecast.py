@@ -6,12 +6,20 @@
 
 import argparse
 import json
+from typing import Any
 
 
-def forecast_financials(current_arr, growth_rate, months, burn_rate):
+def forecast_financials(
+    current_arr: float, growth_rate: float, months: int, burn_rate: float
+) -> dict[str, Any]:
     """生成多场景财务预测"""
 
-    forecasts = {"base_case": [], "optimistic": [], "pessimistic": [], "metrics": {}}
+    forecasts: dict[str, Any] = {
+        "base_case": [],
+        "optimistic": [],
+        "pessimistic": [],
+        "metrics": {},
+    }
 
     # 基础情况
     arr = current_arr
@@ -54,15 +62,15 @@ def forecast_financials(current_arr, growth_rate, months, burn_rate):
     return forecasts
 
 
-def calculate_profitability_date(forecast):
+def calculate_profitability_date(forecast: list[dict[str, Any]]) -> int:
     """查找公司何时盈利"""
     for entry in forecast:
         if entry["net_burn"] <= 0:
-            return entry["month"]
+            return int(entry["month"])
     return -1  # 在预测期内未盈利
 
 
-def calculate_cash_needed(forecast):
+def calculate_cash_needed(forecast: list[dict[str, Any]]) -> int:
     """计算到盈利为止所需的现金总额"""
     total_burn = 0
     for entry in forecast:
@@ -73,7 +81,7 @@ def calculate_cash_needed(forecast):
     return round(total_burn)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="财务预测工具")
     parser.add_argument("--arr", type=float, default=2400000, help="当前ARR")
     parser.add_argument("--growth", type=float, default=0.15, help="月增长率")

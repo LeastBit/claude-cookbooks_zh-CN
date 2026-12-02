@@ -35,6 +35,7 @@ def run_conversation_turn(
     memory_handler: MemoryToolHandler,
     system: str,
     context_management: dict[str, Any] | None = None,
+    thinking: dict[str, Any] | None = None,
     max_tokens: int = 1024,
     verbose: bool = False,
 ) -> tuple[Any, list[dict[str, Any]], list[dict[str, Any]]]:
@@ -46,9 +47,10 @@ def run_conversation_turn(
         model: 要使用的模型
         messages: 当前对话消息
         memory_handler: 记忆工具处理器实例
-        system: 系统提示
+        system: 系统提示词
         context_management: 可选的上下文管理配置
-        max_tokens: 响应的最大令牌数
+        thinking: 可选的思考配置（例如 {"type": "adaptive"}）
+        max_tokens: 响应的最大 token 数
         verbose: 是否打印工具操作
 
     Returns:
@@ -65,6 +67,9 @@ def run_conversation_turn(
         "betas": ["context-management-2025-06-27"],
     }
 
+    if thinking:
+        request_params["thinking"] = thinking
+
     if context_management:
         request_params["context_management"] = context_management
 
@@ -74,7 +79,21 @@ def run_conversation_turn(
     tool_results = []
 
     for content in response.content:
-        if content.type == "text":
+        if content.type == "thinking":
+            # 将思考块包含在助手内容中（带思考的工具使用要求如此）
+            # 回传给 API 时必须包含 signature 字段
+            if verbose:
+                thinking_preview = (
+                    content.thinking[:100] + "..."
+                    if len(content.thinking) > 100
+                    else content.thinking
+                )
+                print(f"🧠 思考中: {thinking_preview}")
+            thinking_block = {"type": "thinking", "thinking": content.thinking}
+            if hasattr(content, "signature") and content.signature:
+                thinking_block["signature"] = content.signature
+            assistant_content.append(thinking_block)
+        elif content.type == "text":
             if verbose:
                 print(f"💬 Claude: {content.text}\n")
             assistant_content.append({"type": "text", "text": content.text})
@@ -107,6 +126,7 @@ def run_conversation_loop(
     memory_handler: MemoryToolHandler,
     system: str,
     context_management: dict[str, Any] | None = None,
+    thinking: dict[str, Any] | None = None,
     max_tokens: int = 1024,
     max_turns: int = 5,
     verbose: bool = False,
@@ -119,9 +139,10 @@ def run_conversation_loop(
         model: 要使用的模型
         messages: 当前对话消息（将进行就地修改）
         memory_handler: 记忆工具处理器实例
-        system: 系统提示
+        system: 系统提示词
         context_management: 可选的上下文管理配置
-        max_tokens: 响应的最大令牌数
+        thinking: 可选的思考配置（例如 {"type": "adaptive"}）
+        max_tokens: 响应的最大 token 数
         max_turns: 最大轮次数，以防止无限循环
         verbose: 是否打印进度
 
@@ -142,6 +163,7 @@ def run_conversation_loop(
             memory_handler=memory_handler,
             system=system,
             context_management=context_management,
+            thinking=thinking,
             max_tokens=max_tokens,
             verbose=verbose,
         )
@@ -166,31 +188,39 @@ def print_context_management_info(response: Any) -> tuple[bool, int]:
         response: 要分析的 API 响应
 
     Returns:
-        (上下文是否清除, 保存的令牌数) 的元组
+        (上下文是否清除, 节省的 token 数) 的元组
     """
     context_cleared = False
     saved_tokens = 0
 
     if hasattr(response, "context_management") and response.context_management:
-        edits = getattr(response.context_management, "applied_edits", [])
+        edits = getattr(response.context_management, "applied_edits", []) or []
         if edits:
             context_cleared = True
-            cleared_uses = getattr(edits[0], "cleared_tool_uses", 0)
-            saved_tokens = getattr(edits[0], "cleared_input_tokens", 0)
             print("  ✂️  触发了上下文编辑!")
-            print(f"      • 清除了 {cleared_uses} 次工具使用")
-            print(f"      • 节省了 {saved_tokens:,} 个令牌")
-            print(f"      • 清除后: {response.usage.input_tokens:,} 个令牌")
+
+            # 处理所有编辑，并汇总被清除的内容
+            total_tokens = 0
+            for edit in edits:
+                edit_type = getattr(edit, "type", "unknown")
+                tokens = getattr(edit, "cleared_input_tokens", 0) or 0
+                total_tokens += tokens
+
+                if "thinking" in edit_type:
+                    thinking_turns = getattr(edit, "cleared_thinking_turns", 0) or 0
+                    if thinking_turns > 0 or tokens > 0:
+                        print(
+                            f"      • 清除了 {thinking_turns} 轮思考，节省 {tokens:,} 个 token"
+                        )
+                elif "tool_uses" in edit_type:
+                    tool_uses = getattr(edit, "cleared_tool_uses", 0) or 0
+                    if tool_uses > 0 or tokens > 0:
+                        print(f"      • 清除了 {tool_uses} 次工具使用，节省 {tokens:,} 个 token")
+
+            saved_tokens = total_tokens
+            print(f"      • 清除后: {response.usage.input_tokens:,} 个 token")
         else:
-            # 检查我们是否能看到它未触发的原因
-            skipped_edits = getattr(response.context_management, "skipped_edits", [])
-            if skipped_edits:
-                print("  ℹ️  跳过了上下文清除:")
-                for skip in skipped_edits:
-                    reason = getattr(skip, "reason", "unknown")
-                    print(f"      • 原因: {reason}")
-            else:
-                print("  ℹ️  上下文低于阈值 - 未触发清除")
+            print("  ℹ️  上下文低于阈值 - 未触发清除")
     else:
         print("  ℹ️  未应用上下文管理")
 

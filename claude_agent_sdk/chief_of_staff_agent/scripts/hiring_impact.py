@@ -8,7 +8,9 @@ import json
 import sys
 
 
-def calculate_hiring_impact(num_engineers, salary_per_engineer=200000):
+def calculate_hiring_impact(
+    num_engineers: int, salary_per_engineer: int = 200000
+) -> dict[str, int | float | str]:
     """
     计算招聘工程师的财务影响。
 
@@ -64,7 +66,7 @@ def calculate_hiring_impact(num_engineers, salary_per_engineer=200000):
     }
 
 
-def main():
+def main() -> None:
     # 解析命令行参数
     if len(sys.argv) < 2:
         print("用法: python hiring_impact.py <num_engineers> [salary_per_engineer]")

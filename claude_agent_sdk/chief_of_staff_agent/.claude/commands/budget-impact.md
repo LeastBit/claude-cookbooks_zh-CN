@@ -3,7 +3,7 @@ name: budget-impact
 description: Analyze the financial impact of a decision on budget, burn rate, and runway
 ---
 
-使用财务分析师子代理来分析{{args}}的预算影响。
+使用财务分析师子代理来分析 $ARGUMENTS 的预算影响。
 
 提供全面分析，包括：
 1. 总成本（一次性成本和经常性成本）
