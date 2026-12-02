@@ -205,9 +205,7 @@ def get_team_members(department: str) -> str:
 
     if department not in teams:
         return json.dumps(
-            {
-                "error": f"未找到部门 '{department}'。可用部门：{', '.join(teams.keys())}"
-            }
+            {"error": f"未找到部门 '{department}'。可用部门：{', '.join(teams.keys())}"}
         )
 
     return json.dumps(teams[department], indent=2)

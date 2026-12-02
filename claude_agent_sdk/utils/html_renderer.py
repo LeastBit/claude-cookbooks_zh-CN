@@ -377,8 +377,7 @@ def display_agent_response(messages: list[Any], title: str = "智能体响应") 
     """
     if not _is_message_list(messages):
         raise TypeError(
-            "期望传入 SDK 消息对象列表。"
-            "其他内容类型请使用 display_card() 或 render_content()。"
+            "期望传入 SDK 消息对象列表。其他内容类型请使用 display_card() 或 render_content()。"
         )
     rendered = _render_message_list(messages)
     display_card(rendered, title)

@@ -89,9 +89,7 @@ class AudioQueue:
     """
 
     # 音频缓冲区配置常量
-    PRE_BUFFER_SIZE = (
-        8192  # 开始播放前的最小缓冲区大小（防止起始阶段的爆音）
-    )
+    PRE_BUFFER_SIZE = 8192  # 开始播放前的最小缓冲区大小（防止起始阶段的爆音）
     BUFFER_CLEANUP_THRESHOLD = 100000  # 清理缓冲区前的字节数，防止内存持续增长
     REMAINING_BYTES_THRESHOLD = 1000  # 视为播放基本结束的剩余字节数
 

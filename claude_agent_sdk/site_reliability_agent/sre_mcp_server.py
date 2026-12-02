@@ -124,26 +124,17 @@ TOOLS = [
                 "service": {
                     "type": "string",
                     "description": (
-                        "要拉取日志的服务"
-                        "（api-server、payment-svc、"
-                        " auth-svc、postgres）"
+                        "要拉取日志的服务（api-server、payment-svc、 auth-svc、postgres）"
                     ),
                 },
                 "level": {
                     "type": "string",
-                    "description": (
-                        "按日志级别过滤：all、"
-                        " error、warn、info"
-                        "（默认：all）"
-                    ),
+                    "description": ("按日志级别过滤：all、 error、warn、info（默认：all）"),
                     "enum": ["all", "error", "warn", "info"],
                 },
                 "lines": {
                     "type": "integer",
-                    "description": (
-                        "返回的日志行数"
-                        "（默认：20，上限：100）"
-                    ),
+                    "description": ("返回的日志行数（默认：20，上限：100）"),
                 },
             },
             "required": ["service"],
@@ -206,11 +197,7 @@ Runbook 为常见事故提供结构化的排查与修复流程。
                 "phase": {
                     "type": "string",
                     "enum": ["investigate", "remediate"],
-                    "description": (
-                        "要执行的阶段："
-                        " 'investigate' 用于诊断，"
-                        " 'remediate' 用于修复"
-                    ),
+                    "description": ("要执行的阶段： 'investigate' 用于诊断， 'remediate' 用于修复"),
                 },
             },
             "required": ["runbook", "phase"],
@@ -231,9 +218,7 @@ Runbook 为常见事故提供结构化的排查与修复流程。
                 "path": {
                     "type": "string",
                     "description": (
-                        "配置文件路径，"
-                        "相对于项目根目录"
-                        "（例如 'config/api-server.env'）"
+                        "配置文件路径，相对于项目根目录（例如 'config/api-server.env'）"
                     ),
                 }
             },
@@ -309,17 +294,11 @@ Runbook 为常见事故提供结构化的排查与修复流程。
             "properties": {
                 "container": {
                     "type": "string",
-                    "description": (
-                        "容器名称（api-server、"
-                        " postgres、traffic-generator）"
-                    ),
+                    "description": ("容器名称（api-server、 postgres、traffic-generator）"),
                 },
                 "lines": {
                     "type": "integer",
-                    "description": (
-                        "返回的日志行数"
-                        "（默认：50，上限：200）"
-                    ),
+                    "description": ("返回的日志行数（默认：50，上限：200）"),
                 },
             },
             "required": ["container"],
@@ -338,10 +317,7 @@ Runbook 为常见事故提供结构化的排查与修复流程。
             "properties": {
                 "title": {
                     "type": "string",
-                    "description": (
-                        "事故标题"
-                        "（例如 'DB Connection Pool Exhaustion'）"
-                    ),
+                    "description": ("事故标题（例如 'DB Connection Pool Exhaustion'）"),
                 },
                 "summary": {
                     "type": "string",
@@ -386,26 +362,16 @@ if PAGERDUTY_API_KEY:
                         },
                         "description": {
                             "type": "string",
-                            "description": (
-                                "事故的详细描述，"
-                                "包括症状和初步发现"
-                            ),
+                            "description": ("事故的详细描述，包括症状和初步发现"),
                         },
                         "urgency": {
                             "type": "string",
                             "enum": ["high", "low"],
-                            "description": (
-                                "事故紧急程度："
-                                " 'high' 立即呼叫，"
-                                " 'low' 非紧急"
-                            ),
+                            "description": ("事故紧急程度： 'high' 立即呼叫， 'low' 非紧急"),
                         },
                         "service_id": {
                             "type": "string",
-                            "description": (
-                                "PagerDuty 服务 ID"
-                                "（可选，不填则使用默认值）"
-                            ),
+                            "description": ("PagerDuty 服务 ID（可选，不填则使用默认值）"),
                         },
                     },
                     "required": ["title", "description"],
@@ -430,10 +396,7 @@ if PAGERDUTY_API_KEY:
                         },
                         "resolution_note": {
                             "type": "string",
-                            "description": (
-                                "说明解决方式的备注"
-                                "（状态为 'resolved' 时必填）"
-                            ),
+                            "description": ("说明解决方式的备注（状态为 'resolved' 时必填）"),
                         },
                     },
                     "required": ["incident_id", "status"],
@@ -471,10 +434,7 @@ if PAGERDUTY_API_KEY:
                                 "resolved",
                                 "all",
                             ],
-                            "description": (
-                                "按状态过滤（默认 'all'，"
-                                "即已触发 + 已确认）"
-                            ),
+                            "description": ("按状态过滤（默认 'all'，即已触发 + 已确认）"),
                         },
                         "service_id": {
                             "type": "string",
@@ -515,8 +475,7 @@ if CONFLUENCE_BASE_URL and CONFLUENCE_API_TOKEN:
                         "title": {
                             "type": "string",
                             "description": (
-                                "页面标题（例如 'Post-Mortem:"
-                                " 2025-01-15 API Server Outage'）"
+                                "页面标题（例如 'Post-Mortem: 2025-01-15 API Server Outage'）"
                             ),
                         },
                         "incident_summary": {
@@ -560,10 +519,7 @@ if CONFLUENCE_BASE_URL and CONFLUENCE_API_TOKEN:
                         },
                         "pagerduty_incident_id": {
                             "type": "string",
-                            "description": (
-                                "关联的 PagerDuty 事故"
-                                " ID（可选，用于互链）"
-                            ),
+                            "description": ("关联的 PagerDuty 事故 ID（可选，用于互链）"),
                         },
                     },
                     "required": ["title", "incident_summary", "root_cause"],
@@ -582,10 +538,7 @@ if CONFLUENCE_BASE_URL and CONFLUENCE_API_TOKEN:
                         },
                         "title": {
                             "type": "string",
-                            "description": (
-                                "按页面标题搜索"
-                                "（与 page_id 二选一）"
-                            ),
+                            "description": ("按页面标题搜索（与 page_id 二选一）"),
                         },
                     },
                     "required": [],
@@ -606,9 +559,7 @@ if CONFLUENCE_BASE_URL and CONFLUENCE_API_TOKEN:
                         "search_term": {
                             "type": "string",
                             "description": (
-                                "搜索包含该关键词的复盘"
-                                "（例如 'database'"
-                                "、'api-server'）"
+                                "搜索包含该关键词的复盘（例如 'database'、'api-server'）"
                             ),
                         },
                     },
@@ -639,10 +590,7 @@ async def query_metrics(promql: str) -> dict[str, Any]:
                 "content": [
                     {
                         "type": "text",
-                        "text": (
-                            f"查询失败：{data.get('error', '未知错误')}"
-                            f"\n查询：{promql}"
-                        ),
+                        "text": (f"查询失败：{data.get('error', '未知错误')}\n查询：{promql}"),
                     }
                 ],
                 "isError": True,
@@ -671,18 +619,12 @@ async def query_metrics(promql: str) -> dict[str, Any]:
             labels = r.get("metric", {})
             if "value" in r:
                 timestamp, value = r["value"]
-                label_str = ", ".join(
-                    f"{k}={v}" for k, v in labels.items() if k != "__name__"
-                )
+                label_str = ", ".join(f"{k}={v}" for k, v in labels.items() if k != "__name__")
                 formatted_lines.append(f"  {label_str or '值'}: {value}")
             elif "values" in r:
-                label_str = ", ".join(
-                    f"{k}={v}" for k, v in labels.items() if k != "__name__"
-                )
+                label_str = ", ".join(f"{k}={v}" for k, v in labels.items() if k != "__name__")
                 latest_value = r["values"][-1][1] if r["values"] else "N/A"
-                formatted_lines.append(
-                    f"  {label_str or '值'}: {latest_value}（最新）"
-                )
+                formatted_lines.append(f"  {label_str or '值'}: {latest_value}（最新）")
 
         return {"content": [{"type": "text", "text": "\n".join(formatted_lines)}]}
 
@@ -692,8 +634,7 @@ async def query_metrics(promql: str) -> dict[str, Any]:
                 {
                     "type": "text",
                     "text": (
-                        "无法连接 localhost:9090 上的 Prometheus。\n"
-                        "请确认已运行：docker-compose up"
+                        "无法连接 localhost:9090 上的 Prometheus。\n请确认已运行：docker-compose up"
                     ),
                 }
             ],
@@ -752,9 +693,7 @@ async def list_metrics() -> dict[str, Any]:
 
     except httpx.ConnectError:
         return {
-            "content": [
-                {"type": "text", "text": "无法连接 Prometheus。它是否在运行？"}
-            ],
+            "content": [{"type": "text", "text": "无法连接 Prometheus。它是否在运行？"}],
             "isError": True,
         }
     except Exception as e:
@@ -774,13 +713,7 @@ async def get_service_health() -> dict[str, Any]:
         try:
             response = await client.get(
                 f"{PROMETHEUS_URL}/api/v1/query",
-                params={
-                    "query": (
-                        'sum(rate(http_requests_total'
-                        '{status="500"}[1m]))'
-                        ' by (service)'
-                    )
-                },
+                params={"query": ('sum(rate(http_requests_total{status="500"}[1m])) by (service)')},
                 timeout=10.0,
             )
             if response.status_code == 200:
@@ -790,20 +723,10 @@ async def get_service_health() -> dict[str, Any]:
                     for r in data["data"]["result"]:
                         service = r["metric"].get("service", "unknown")
                         rate = float(r["value"][1])
-                        status = (
-                            "[严重]"
-                            if rate > 5
-                            else "[警告]"
-                            if rate > 1
-                            else "[正常]"
-                        )
-                        health_lines.append(
-                            f"  {status} {service}：{rate:.2f}/秒"
-                        )
+                        status = "[严重]" if rate > 5 else "[警告]" if rate > 1 else "[正常]"
+                        health_lines.append(f"  {status} {service}：{rate:.2f}/秒")
                         if rate > 5:
-                            issues.append(
-                                f"{service} 错误率过高：{rate:.1f}/秒"
-                            )
+                            issues.append(f"{service} 错误率过高：{rate:.1f}/秒")
                     health_lines.append("")
         except Exception as e:
             health_lines.append(f"错误率：查询失败（{e}）")
@@ -830,19 +753,11 @@ async def get_service_health() -> dict[str, Any]:
                         service = r["metric"].get("service", "unknown")
                         latency = float(r["value"][1])
                         status = (
-                            "[严重]"
-                            if latency > 1000
-                            else "[警告]"
-                            if latency > 500
-                            else "[正常]"
+                            "[严重]" if latency > 1000 else "[警告]" if latency > 500 else "[正常]"
                         )
-                        health_lines.append(
-                            f"  {status} {service}：{latency:.0f}ms"
-                        )
+                        health_lines.append(f"  {status} {service}：{latency:.0f}ms")
                         if latency > 1000:
-                            issues.append(
-                                f"{service} 延迟过高：{latency:.0f}ms"
-                            )
+                            issues.append(f"{service} 延迟过高：{latency:.0f}ms")
                     health_lines.append("")
         except Exception as e:
             health_lines.append(f"P99 延迟：查询失败（{e}）")
@@ -859,19 +774,11 @@ async def get_service_health() -> dict[str, Any]:
                 data = response.json()
                 if data["status"] == "success" and data["data"]["result"]:
                     active = float(data["data"]["result"][0]["value"][1])
-                    status = (
-                        "[严重]"
-                        if active > 90
-                        else "[警告]"
-                        if active > 70
-                        else "[正常]"
-                    )
+                    status = "[严重]" if active > 90 else "[警告]" if active > 70 else "[正常]"
                     health_lines.append("数据库连接：")
                     health_lines.append(f"  {status}：{active:.0f}/100 已用")
                     if active > 90:
-                        issues.append(
-                            f"数据库连接池接近耗尽：{active:.0f}/100"
-                        )
+                        issues.append(f"数据库连接池接近耗尽：{active:.0f}/100")
                     health_lines.append("")
         except Exception as e:
             health_lines.append(f"数据库连接：查询失败（{e}）")
@@ -889,9 +796,7 @@ async def get_service_health() -> dict[str, Any]:
                 if data["status"] == "success" and data["data"]["result"]:
                     health_lines.append("服务状态：")
                     for r in data["data"]["result"]:
-                        service = r["metric"].get(
-                            "service", r["metric"].get("job", "unknown")
-                        )
+                        service = r["metric"].get("service", r["metric"].get("job", "unknown"))
                         is_up = int(float(r["value"][1])) == 1
                         status = "[在线]" if is_up else "[离线]"
                         health_lines.append(f"  {status}：{service}")
@@ -934,9 +839,7 @@ async def get_logs(service: str, level: str = "all", lines: int = 20) -> dict[st
                 {
                     "type": "text",
                     "text": (
-                        f"未知服务：{service}\n"
-                        "有效服务："
-                        f"{', '.join(service_to_container.keys())}"
+                        f"未知服务：{service}\n有效服务：{', '.join(service_to_container.keys())}"
                     ),
                 }
             ],
@@ -1012,9 +915,7 @@ async def get_alerts() -> dict[str, Any]:
     if firing:
         lines.append("🔴 触发中：")
         for alert in firing:
-            lines.append(
-                f"  [{alert['severity'].upper()}] {alert['name']} ({alert['service']})"
-            )
+            lines.append(f"  [{alert['severity'].upper()}] {alert['name']} ({alert['service']})")
             lines.append(f"      {alert['description']}")
             lines.append(f"      持续时间：{alert['duration']}")
             lines.append("")
@@ -1022,9 +923,7 @@ async def get_alerts() -> dict[str, Any]:
     if pending:
         lines.append("🟡 待触发：")
         for alert in pending:
-            lines.append(
-                f"  [{alert['severity'].upper()}] {alert['name']} ({alert['service']})"
-            )
+            lines.append(f"  [{alert['severity'].upper()}] {alert['name']} ({alert['service']})")
             lines.append(f"      {alert['description']}")
             lines.append(f"      {alert['duration']}")
             lines.append("")
@@ -1032,9 +931,7 @@ async def get_alerts() -> dict[str, Any]:
     if resolved and not firing:
         lines.append("✅ 近期已恢复：")
         for alert in resolved:
-            lines.append(
-                f"  {alert['name']} ({alert['service']}) - {alert['duration']}"
-            )
+            lines.append(f"  {alert['name']} ({alert['service']}) - {alert['duration']}")
             lines.append("")
 
     if not firing and not pending:
@@ -1055,9 +952,7 @@ async def get_recent_deployments(service: str | None = None) -> dict[str, Any]:
     deployments = [
         {
             "service": "api-server",
-            "timestamp": now
-            - elapsed
-            - 2,  # 约在服务器启动前 2 秒（即事故前约 62 秒）
+            "timestamp": now - elapsed - 2,  # 约在服务器启动前 2 秒（即事故前约 62 秒）
             "commit": "a7f3d2e",
             "author": "alice",
             "message": "为对齐预发布环境缩减数据库连接池大小",
@@ -1124,9 +1019,7 @@ async def get_recent_deployments(service: str | None = None) -> dict[str, Any]:
         else:
             age_str = f"{int(age_seconds / 86400)} 天前"
 
-        time_str = time.strftime(
-            "%Y-%m-%d %H:%M:%S", time.localtime(deploy["timestamp"])
-        )
+        time_str = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(deploy["timestamp"]))
 
         lines.append(f"📦 {deploy['service']} - {age_str}")
         lines.append(f"   提交：{deploy['commit']} ({deploy['pr']})")
@@ -1188,22 +1081,14 @@ RUNBOOKS = {
                 {
                     "priority": 1,
                     "action": "重启受影响服务的 Pod",
-                    "command": (
-                        "kubectl rollout restart"
-                        " deployment/api-server"
-                        " -n production"
-                    ),
+                    "command": ("kubectl rollout restart deployment/api-server -n production"),
                     "effect": "释放被占用的连接，属临时修复",
                     "risk": "重启期间服务会短暂中断",
                 },
                 {
                     "priority": 2,
                     "action": "缩容受影响服务以释放连接",
-                    "command": (
-                        "kubectl scale"
-                        " deployment/api-server"
-                        " --replicas=1 -n production"
-                    ),
+                    "command": ("kubectl scale deployment/api-server --replicas=1 -n production"),
                     "effect": "立即缓解连接压力",
                     "risk": "事故期间容量下降",
                 },
@@ -1248,10 +1133,7 @@ RUNBOOKS = {
                 {
                     "step": 2,
                     "action": "确定延迟的来源",
-                    "query": (
-                        'topk(5, http_request_duration'
-                        '_milliseconds{quantile="0.99"})'
-                    ),
+                    "query": ('topk(5, http_request_duration_milliseconds{quantile="0.99"})'),
                     "note": "延迟最高的服务很可能就是源头",
                 },
                 {
@@ -1267,10 +1149,7 @@ RUNBOOKS = {
                         "container_cpu_usage_ratio",
                         "container_memory_usage_ratio",
                     ],
-                    "threshold": (
-                        "CPU > 80% 或内存 > 90%"
-                        " 表示存在资源压力"
-                    ),
+                    "threshold": ("CPU > 80% 或内存 > 90% 表示存在资源压力"),
                 },
                 {
                     "step": 5,
@@ -1297,21 +1176,13 @@ RUNBOOKS = {
                 {
                     "priority": 2,
                     "action": "若受限于 CPU：水平扩容",
-                    "command": (
-                        "kubectl scale"
-                        " deployment/api-server"
-                        " --replicas=5 -n production"
-                    ),
+                    "command": ("kubectl scale deployment/api-server --replicas=5 -n production"),
                     "effect": "把负载分摊到更多 Pod 上",
                 },
                 {
                     "priority": 3,
                     "action": "若受限于内存：重启以清理潜在的内存泄漏",
-                    "command": (
-                        "kubectl rollout restart"
-                        " deployment/api-server"
-                        " -n production"
-                    ),
+                    "command": ("kubectl rollout restart deployment/api-server -n production"),
                     "effect": "清理内存，重置连接",
                 },
             ],
@@ -1332,10 +1203,7 @@ RUNBOOKS = {
             "escalation": {
                 "team": "平台团队",
                 "channel": "#platform-oncall",
-                "when": (
-                    "若扩容后延迟仍未改善，"
-                    "或根因不明确"
-                ),
+                "when": ("若扩容后延迟仍未改善，或根因不明确"),
             },
         },
     },
@@ -1352,22 +1220,18 @@ RUNBOOKS = {
                 {
                     "step": 1,
                     "action": "找出哪个服务在报错",
-                    "query": (
-                        'sum(rate(http_requests_total'
-                        '{status="500"}[1m]))'
-                        ' by (service)'
-                    ),
+                    "query": ('sum(rate(http_requests_total{status="500"}[1m])) by (service)'),
                     "threshold": "> 1% 警告，> 5% 严重",
                 },
                 {
                     "step": 2,
                     "action": "计算错误比例",
                     "query": (
-                        'sum(rate(http_requests_total'
+                        "sum(rate(http_requests_total"
                         '{status="500"}[1m]))'
-                        ' by (service) / '
-                        'sum(rate(http_requests_total'
-                        '[1m])) by (service)'
+                        " by (service) / "
+                        "sum(rate(http_requests_total"
+                        "[1m])) by (service)"
                     ),
                     "note": "显示每个服务的错误百分比",
                 },
@@ -1414,11 +1278,7 @@ RUNBOOKS = {
                 {
                     "condition": "如果由最近的部署引起",
                     "action": "回滚该部署",
-                    "command": (
-                        "kubectl rollout undo"
-                        " deployment/api-server"
-                        " -n production"
-                    ),
+                    "command": ("kubectl rollout undo deployment/api-server -n production"),
                 },
                 {
                     "condition": "如果由外部依赖故障引起",
@@ -1429,11 +1289,7 @@ RUNBOOKS = {
                 {
                     "priority": 1,
                     "action": "若怀疑是最近的部署，立即回滚",
-                    "command": (
-                        "kubectl rollout undo"
-                        " deployment/<service>"
-                        " -n production"
-                    ),
+                    "command": ("kubectl rollout undo deployment/<service> -n production"),
                     "effect": "回到最近一次已知可用的状态",
                 },
             ],
@@ -1444,10 +1300,7 @@ RUNBOOKS = {
                     "payment-svc": "#payments-oncall",
                     "auth-svc": "#identity-oncall",
                 },
-                "when": (
-                    "若无法确定根因，"
-                    "或修复后错误仍然持续"
-                ),
+                "when": ("若无法确定根因，或修复后错误仍然持续"),
             },
         },
     },
@@ -1462,9 +1315,7 @@ async def execute_runbook(runbook: str, phase: str) -> dict[str, Any]:
                 {
                     "type": "text",
                     "text": (
-                        f"未知 Runbook：{runbook}\n"
-                        "可用 Runbook："
-                        f"{', '.join(RUNBOOKS.keys())}"
+                        f"未知 Runbook：{runbook}\n可用 Runbook：{', '.join(RUNBOOKS.keys())}"
                     ),
                 }
             ],
@@ -1497,9 +1348,7 @@ async def execute_runbook(runbook: str, phase: str) -> dict[str, Any]:
             if "tool" in step:
                 lines.append(f"  → 使用工具：{step['tool']}")
                 if "params" in step:
-                    params_str = ", ".join(
-                        f"{k}={v}" for k, v in step["params"].items()
-                    )
+                    params_str = ", ".join(f"{k}={v}" for k, v in step["params"].items())
                     lines.append(f"     参数：{params_str}")
             if "threshold" in step:
                 lines.append(f"  → 阈值：{step['threshold']}")
@@ -1507,10 +1356,7 @@ async def execute_runbook(runbook: str, phase: str) -> dict[str, Any]:
                 lines.append(f"  → 备注：{step['note']}")
             lines.append("")
 
-        lines.append(
-            "完成排查后，"
-            "用 phase='remediate' 再次执行本 Runbook"
-        )
+        lines.append("完成排查后，用 phase='remediate' 再次执行本 Runbook")
 
     elif phase == "remediate":
         rem = rb["remediate"]
@@ -1591,11 +1437,7 @@ async def pagerduty_create_incident(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "未提供服务 ID，且 .env 中"
-                        " 未设置"
-                        " PAGERDUTY_SERVICE_ID"
-                    ),
+                    "text": ("未提供服务 ID，且 .env 中 未设置 PAGERDUTY_SERVICE_ID"),
                 }
             ],
             "isError": True,
@@ -1641,11 +1483,7 @@ async def pagerduty_create_incident(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "PagerDuty API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"PagerDuty API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
@@ -1714,11 +1552,7 @@ async def pagerduty_update_incident(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "PagerDuty API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"PagerDuty API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
@@ -1768,11 +1602,7 @@ async def pagerduty_get_incident(incident_id: str) -> dict[str, Any]:
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "PagerDuty API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"PagerDuty API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
@@ -1814,9 +1644,7 @@ async def pagerduty_list_incidents(
             incidents = response.json()["incidents"]
 
             if not incidents:
-                return {
-                    "content": [{"type": "text", "text": "未找到活跃事故。"}]
-                }
+                return {"content": [{"type": "text", "text": "未找到活跃事故。"}]}
 
             lines = [f"=== 活跃 PagerDuty 事故（{len(incidents)}）===", ""]
             for inc in incidents:
@@ -1826,9 +1654,7 @@ async def pagerduty_list_incidents(
                     "resolved": "[DONE]",
                 }
                 lines.append(f"{status_emoji.get(inc['status'], '[?]')} {inc['title']}")
-                lines.append(
-                    f"    ID: {inc['id']} | 服务：{inc['service']['summary']}"
-                )
+                lines.append(f"    ID: {inc['id']} | 服务：{inc['service']['summary']}")
                 lines.append(f"    创建时间：{inc['created_at']}")
                 lines.append("")
 
@@ -1838,11 +1664,7 @@ async def pagerduty_list_incidents(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "PagerDuty API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"PagerDuty API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
@@ -1881,9 +1703,7 @@ def generate_postmortem_content(
     # 构建时间线章节
     timeline_html = ""
     if timeline:
-        timeline_html = (
-            "<ul>" + "".join(f"<li>{esc(item)}</li>" for item in timeline) + "</ul>"
-        )
+        timeline_html = "<ul>" + "".join(f"<li>{esc(item)}</li>" for item in timeline) + "</ul>"
     else:
         timeline_html = "<p><em>时间线待补充</em></p>"
 
@@ -1891,9 +1711,7 @@ def generate_postmortem_content(
     remediation_html = ""
     if remediation_steps:
         remediation_html = (
-            "<ul>"
-            + "".join(f"<li>{esc(step)}</li>" for step in remediation_steps)
-            + "</ul>"
+            "<ul>" + "".join(f"<li>{esc(step)}</li>" for step in remediation_steps) + "</ul>"
         )
     else:
         remediation_html = "<p><em>修复步骤待补充</em></p>"
@@ -1916,17 +1734,13 @@ def generate_postmortem_content(
             </tr>
             """
     else:
-        action_items_html += (
-            "<tr><td colspan='4'><em>待办事项待补充</em></td></tr>"
-        )
+        action_items_html += "<tr><td colspan='4'><em>待办事项待补充</em></td></tr>"
     action_items_html += "</tbody></table>"
 
     # 若提供则添加 PagerDuty 链接
     pd_link = ""
     if pagerduty_incident_id:
-        pd_link = (
-            f"<p><strong>PagerDuty 事故：</strong> {esc(pagerduty_incident_id)}</p>"
-        )
+        pd_link = f"<p><strong>PagerDuty 事故：</strong> {esc(pagerduty_incident_id)}</p>"
 
     return f"""
     <h1>事故摘要</h1>
@@ -1970,11 +1784,7 @@ async def confluence_create_postmortem(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "Confluence 未配置。"
-                        " 请在 .env 中设置"
-                        " CONFLUENCE_* 变量"
-                    ),
+                    "text": ("Confluence 未配置。 请在 .env 中设置 CONFLUENCE_* 变量"),
                 }
             ],
             "isError": True,
@@ -2032,20 +1842,14 @@ async def confluence_create_postmortem(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "Confluence API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"Confluence API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
         }
     except Exception as e:
         return {
-            "content": [
-                {"type": "text", "text": f"创建复盘出错：{str(e)}"}
-            ],
+            "content": [{"type": "text", "text": f"创建复盘出错：{str(e)}"}],
             "isError": True,
         }
 
@@ -2123,11 +1927,7 @@ async def confluence_get_page(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "Confluence API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"Confluence API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
@@ -2168,18 +1968,13 @@ async def confluence_list_postmortems(
             results = response.json().get("results", [])
 
             if not results:
-                return {
-                    "content": [{"type": "text", "text": "未找到复盘页面。"}]
-                }
+                return {"content": [{"type": "text", "text": "未找到复盘页面。"}]}
 
             lines = [f"=== 最近的复盘（{len(results)}）===", ""]
             for page in results:
                 page_url = f"{CONFLUENCE_BASE_URL}{page['_links']['webui']}"
                 lines.append(f"- {page['title']}")
-                lines.append(
-                    f"  ID: {page['id']}"
-                    f" | 最后修改：{page['version']['when'][:10]}"
-                )
+                lines.append(f"  ID: {page['id']} | 最后修改：{page['version']['when'][:10]}")
                 lines.append(f"  URL: {page_url}")
                 lines.append("")
 
@@ -2189,20 +1984,14 @@ async def confluence_list_postmortems(
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        "Confluence API 错误："
-                        f"{e.response.status_code}"
-                        f" - {e.response.text}"
-                    ),
+                    "text": (f"Confluence API 错误：{e.response.status_code} - {e.response.text}"),
                 }
             ],
             "isError": True,
         }
     except Exception as e:
         return {
-            "content": [
-                {"type": "text", "text": f"列出复盘出错：{str(e)}"}
-            ],
+            "content": [{"type": "text", "text": f"列出复盘出错：{str(e)}"}],
             "isError": True,
         }
 
@@ -2221,11 +2010,7 @@ async def read_config_file(path: str) -> dict[str, Any]:
                 "content": [
                     {
                         "type": "text",
-                        "text": (
-                            "错误：只能读取"
-                            " config/ 目录下的文件。"
-                            f"收到：{path}"
-                        ),
+                        "text": (f"错误：只能读取 config/ 目录下的文件。收到：{path}"),
                     }
                 ],
                 "isError": True,
@@ -2259,11 +2044,7 @@ async def edit_config_file(path: str, old_value: str, new_value: str) -> dict[st
                 "content": [
                     {
                         "type": "text",
-                        "text": (
-                            "错误：只能编辑"
-                            " config/ 目录下的文件。"
-                            f"收到：{path}"
-                        ),
+                        "text": (f"错误：只能编辑 config/ 目录下的文件。收到：{path}"),
                     }
                 ],
                 "isError": True,
@@ -2284,9 +2065,7 @@ async def edit_config_file(path: str, old_value: str, new_value: str) -> dict[st
                     {
                         "type": "text",
                         "text": (
-                            f"错误：在 {path} 中"
-                            f"找不到 '{old_value}'。"
-                            f"\n\n当前内容：\n{content}"
+                            f"错误：在 {path} 中找不到 '{old_value}'。\n\n当前内容：\n{content}"
                         ),
                     }
                 ],
@@ -2302,11 +2081,7 @@ async def edit_config_file(path: str, old_value: str, new_value: str) -> dict[st
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        f"已更新 {path}：\n"
-                        f"- 原值：{old_value}\n"
-                        f"- 新值：{new_value}"
-                    ),
+                    "text": (f"已更新 {path}：\n- 原值：{old_value}\n- 新值：{new_value}"),
                 }
             ]
         }
@@ -2325,9 +2100,7 @@ async def run_shell_command(command: str) -> dict[str, Any]:
             args = shlex.split(command)
         except ValueError as e:
             return {
-                "content": [
-                    {"type": "text", "text": f"错误：命令语法无效：{e}"}
-                ],
+                "content": [{"type": "text", "text": f"错误：命令语法无效：{e}"}],
                 "isError": True,
             }
 
@@ -2352,9 +2125,7 @@ async def run_shell_command(command: str) -> dict[str, Any]:
                     {
                         "type": "text",
                         "text": (
-                            "错误：只允许执行 docker/docker-compose"
-                            " 命令。"
-                            f"收到：{executable}"
+                            f"错误：只允许执行 docker/docker-compose 命令。收到：{executable}"
                         ),
                     }
                 ],
@@ -2437,11 +2208,7 @@ async def get_container_logs(container: str, lines: int = 50) -> dict[str, Any]:
                 "content": [
                     {
                         "type": "text",
-                        "text": (
-                            f"无效容器：{container}。"
-                            " 可选值："
-                            f"{', '.join(valid_containers)}"
-                        ),
+                        "text": (f"无效容器：{container}。 可选值：{', '.join(valid_containers)}"),
                     }
                 ],
                 "isError": True,
@@ -2482,26 +2249,18 @@ async def get_container_logs(container: str, lines: int = 50) -> dict[str, Any]:
             "content": [
                 {
                     "type": "text",
-                    "text": (
-                        f"=== 来自 {container}"
-                        f" 的日志（最近 {lines} 行）"
-                        f" ===\n\n{output}"
-                    ),
+                    "text": (f"=== 来自 {container} 的日志（最近 {lines} 行） ===\n\n{output}"),
                 }
             ]
         }
     except asyncio.TimeoutError:
         return {
-            "content": [
-                {"type": "text", "text": f"从 {container} 获取日志超时"}
-            ],
+            "content": [{"type": "text", "text": f"从 {container} 获取日志超时"}],
             "isError": True,
         }
     except Exception as e:
         return {
-            "content": [
-                {"type": "text", "text": f"获取容器日志出错：{str(e)}"}
-            ],
+            "content": [{"type": "text", "text": f"获取容器日志出错：{str(e)}"}],
             "isError": True,
         }
 
@@ -2590,9 +2349,7 @@ async def handle_tool_call(name: str, arguments: dict[str, Any]) -> dict[str, An
             resolution_note=arguments.get("resolution_note"),
         )
     elif name == "pagerduty_get_incident":
-        return await pagerduty_get_incident(
-            incident_id=arguments.get("incident_id", "")
-        )
+        return await pagerduty_get_incident(incident_id=arguments.get("incident_id", ""))
     elif name == "pagerduty_list_incidents":
         return await pagerduty_list_incidents(
             status=arguments.get("status", "all"),
@@ -2649,9 +2406,7 @@ def send_response(response: dict[str, Any]) -> None:
 
 def send_error(id: Any, code: int, message: str) -> None:
     """发送一个 JSON-RPC 错误响应。"""
-    send_response(
-        {"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}}
-    )
+    send_response({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
 
 
 async def handle_request(request: dict[str, Any]) -> None:

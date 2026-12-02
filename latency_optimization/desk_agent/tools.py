@@ -155,9 +155,7 @@ def call_tool(item, name, args, *, big_pages=False):
     if name in ("get_claim", "get_estimate"):
         cid = args.get("claim_id")
         if not isinstance(cid, str) or cid.strip().upper() != item["claim_id"]:
-            return _err(
-                f"本次通话没有打开理赔 {cid!r}；当前打开的理赔是 {item['claim_id']}"
-            )
+            return _err(f"本次通话没有打开理赔 {cid!r}；当前打开的理赔是 {item['claim_id']}")
         if name == "get_claim":
             return item["_claim"]
         if item["type"] != "quote":
@@ -178,9 +176,7 @@ def call_tool(item, name, args, *, big_pages=False):
         if len(nos) > z["parts"]:
             return _err(f"每次调用最多 {z['parts']} 个目录编号")
         nos = [str(n).strip().strip("[]") for n in nos]
-        return "\n".join(
-            [PARTS_HEAD] + [PARTS.get(n, f"| {n} | 目录中无此项 |") for n in nos]
-        )
+        return "\n".join([PARTS_HEAD] + [PARTS.get(n, f"| {n} | 目录中无此项 |") for n in nos])
     if name == "search_ledger":
         args = {
             k: v for k, v in args.items() if v is not None and v != ""
@@ -231,7 +227,5 @@ def call_tool(item, name, args, *, big_pages=False):
         )
     if name == "get_template":
         t = str(args.get("template_id", "")).strip()
-        return (
-            TEMPLATES[t] if t in TEMPLATES else _err(f"没有模板 {t!r}；模板 ID 见 Section 7")
-        )
+        return TEMPLATES[t] if t in TEMPLATES else _err(f"没有模板 {t!r}；模板 ID 见 Section 7")
     return _err("不可达")

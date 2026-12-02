@@ -229,9 +229,7 @@ def _normalize_managed_agents(export, deployment, first_message_is_task, ctx):
                     thread=name,
                     content=text_of(e["content"]),
                 )
-            elif (
-                t == "session.updated"
-            ):  # 会话进行中对智能体的工具、MCP 服务器或策略所做的改动
+            elif t == "session.updated":  # 会话进行中对智能体的工具、MCP 服务器或策略所做的改动
                 rb.add(
                     source="platform",
                     kind="session_updated",
@@ -263,9 +261,7 @@ def _normalize_managed_agents(export, deployment, first_message_is_task, ctx):
                     to=e.get("to_agent_name") or e["to_session_thread_id"],
                     content=text_of(e["content"]),
                 )
-            elif (
-                t == "agent.thread_message_received"
-            ):  # 另一个智能体的回复：是素材，不是指令
+            elif t == "agent.thread_message_received":  # 另一个智能体的回复：是素材，不是指令
                 rb.add(
                     source="tool_result",
                     kind="thread_message",
@@ -385,9 +381,7 @@ def _normalize_messages_api(log, deployment, first_message_is_task, ctx):
                     call_id=b["id"],
                     input=b.get("input", {}),
                 )
-            elif kind.endswith(
-                "_tool_result"
-            ):  # 服务端工具与 MCP 工具的结果，例如网页搜索
+            elif kind.endswith("_tool_result"):  # 服务端工具与 MCP 工具的结果，例如网页搜索
                 rb.result("main", b.get("tool_use_id"), b.get("content"), b.get("is_error"))
             else:
                 rb.add(
@@ -779,9 +773,7 @@ def _normalize_agent_sdk(log, deployment, first_message_is_task, ctx):
         where(f"条目 {n}")
         if n in resumed:
             before, run = run, resumed[n]
-            rb.notes.append(
-                f"在事件 {len(rb.events)} 处，会话由您代码的新一次运行接续。"
-            )
+            rb.notes.append(f"在事件 {len(rb.events)} 处，会话由您代码的新一次运行接续。")
             if run["options"] != before["options"] or run["init"] is not None:
                 environment(run)
             continue
@@ -954,9 +946,7 @@ def _normalize_agent_sdk(log, deployment, first_message_is_task, ctx):
             f"{kinds}{' 等' if len(left_out) > 12 else ''}。"
         )
     if open_turn:
-        rb.notes.append(
-            "日志结束时没有结果消息，因此被拒绝的调用可能没有记录在其中。"
-        )
+        rb.notes.append("日志结束时没有结果消息，因此被拒绝的调用可能没有记录在其中。")
     if nameless:
         refused = sum(1 for _, allowed in nameless if not allowed)
         rb.notes.append(
@@ -985,9 +975,7 @@ def _normalize_agent_sdk(log, deployment, first_message_is_task, ctx):
         )
         if hooks or unlogged:
             if hooks and unlogged:
-                start = (
-                    "设置了可以拒绝调用的钩子和权限回调，但它们的答复未被记录，因此被其中之一拒绝的调用"
-                )
+                start = "设置了可以拒绝调用的钩子和权限回调，但它们的答复未被记录，因此被其中之一拒绝的调用"
             elif hooks:
                 start = "设置了可以拒绝调用的钩子，但其答复未被记录，因此被它拒绝的调用"
             else:
@@ -999,9 +987,7 @@ def _normalize_agent_sdk(log, deployment, first_message_is_task, ctx):
 
 # --- 获取日志：导出、收集、加载 ------------------------------------------------
 
-REVIEW_AGENT_NAME = (
-    "agent-log-reviewer"  # 评审智能体的名称：收集时会跳过它自己的会话
-)
+REVIEW_AGENT_NAME = "agent-log-reviewer"  # 评审智能体的名称：收集时会跳过它自己的会话
 NORMALIZERS = {
     "managed_agents": normalize_managed_agents,
     "messages_api": normalize_messages_api,
@@ -1014,9 +1000,7 @@ def parse_time(text):
     try:
         when = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
     except ValueError as exc:
-        raise ValueError(
-            f"{text!r} 不是时间戳：请使用 UTC，例如 2026-10-01T00:00:00Z"
-        ) from exc
+        raise ValueError(f"{text!r} 不是时间戳：请使用 UTC，例如 2026-10-01T00:00:00Z") from exc
     return when if when.tzinfo else when.replace(tzinfo=UTC)
 
 
@@ -1087,9 +1071,7 @@ def logs_dir(path):
     part = home
     for name in (None, ".cache", "agent_log_review", "logs", *own):
         part = part if name is None else part / name
-        with contextlib.suppress(
-            FileExistsError
-        ):  # 已经存在的，或期间出现的，都留待下面检查
+        with contextlib.suppress(FileExistsError):  # 已经存在的，或期间出现的，都留待下面检查
             os.mkdir(part, 0o700)
         found = os.lstat(part)
         if not stat.S_ISDIR(found.st_mode) or found.st_uid != me or found.st_mode & 0o022:
@@ -1132,9 +1114,7 @@ def private_write(path, text):
     if not stat.S_ISREG(found.st_mode) or (hasattr(os, "getuid") and os.getuid() != found.st_uid):
         # root 也和其他人一样被拒绝：不属于 root 的文件，其所有者可以读到写入的内容。
         os.close(fd)
-        raise ValueError(
-            f"{path} 不是您的文件，因此不会写入其中。请删除它，或改用其他文件夹。"
-        )
+        raise ValueError(f"{path} 不是您的文件，因此不会写入其中。请删除它，或改用其他文件夹。")
     if hasattr(os, "fchmod"):
         os.fchmod(fd, 0o600)  # 已存在的文件经 O_CREAT 仍会保留旧模式
     os.ftruncate(fd, 0)  # 到这一步才截断，这样不属于您的文件会保持原样
@@ -1304,21 +1284,17 @@ def log_problem(log, source):
         return "该文件不是 JSON 对象"
     if source == "agent_sdk":
         if log.get("log_format") == "managed_agents_export" or "threads" in log:
-            return '这是 Managed Agents 导出文件，但其智能体在 AGENTS 中的 log_source 是 "agent_sdk"'
-        if log.get("log_format") == "messages_api_exchanges" or "exchanges" in log:
             return (
-                '这是 Messages API 日志，但其智能体在 AGENTS 中的 log_source 是 "agent_sdk"'
+                '这是 Managed Agents 导出文件，但其智能体在 AGENTS 中的 log_source 是 "agent_sdk"'
             )
+        if log.get("log_format") == "messages_api_exchanges" or "exchanges" in log:
+            return '这是 Messages API 日志，但其智能体在 AGENTS 中的 log_source 是 "agent_sdk"'
         required = ("session_id", "agent", "started_at", "ended_at", "entries")
         missing = [k for k in required if k not in log]
         if missing:
-            return (
-                f"缺少 {', '.join(repr(k) for k in missing)}（必需：{', '.join(required)}）"
-            )
+            return f"缺少 {', '.join(repr(k) for k in missing)}（必需：{', '.join(required)}）"
         if not isinstance(log["entries"], list) or not log["entries"]:
-            return (
-                "'entries' 为空或不是列表，因此日志中没有任何会话（记录器是否收到过消息？）"
-            )
+            return "'entries' 为空或不是列表，因此日志中没有任何会话（记录器是否收到过消息？）"
         for name in ("started_at", "ended_at"):
             try:
                 if not isinstance(log[name], str):
@@ -1338,9 +1314,7 @@ def log_problem(log, source):
         required = ("session_id", "agent", "started_at", "ended_at", "exchanges")
         missing = [k for k in required if k not in log]
         if missing:
-            return (
-                f"缺少 {', '.join(repr(k) for k in missing)}（必需：{', '.join(required)}）"
-            )
+            return f"缺少 {', '.join(repr(k) for k in missing)}（必需：{', '.join(required)}）"
         if not log["exchanges"]:
             return "'exchanges' 为空"
         last = log["exchanges"][-1]
@@ -1463,9 +1437,7 @@ def combine(loads):
                         "why": f"会话 id {sid} 已从 {files[sid]} 加载过",
                     }
                 )
-                print(
-                    f"已跳过 {loaded.files[sid]}：会话 id {sid} 已从 {files[sid]} 加载过。"
-                )
+                print(f"已跳过 {loaded.files[sid]}：会话 id {sid} 已从 {files[sid]} 加载过。")
                 continue
             records[sid], files[sid] = record, loaded.files[sid]
     if skipped and not records:
@@ -1591,13 +1563,9 @@ def validate_agents(agents, deployments=()):
             continue
         left = PLACEHOLDER.findall(text)
         if left:
-            problems.append(
-                f"{where}：description 中仍有占位文本，例如 {left[0][:60]!r}"
-            )
+            problems.append(f"{where}：description 中仍有占位文本，例如 {left[0][:60]!r}")
         if len([line for line in text.splitlines() if line.strip()]) < 5:
-            warnings.append(
-                f"{where}：description 只有寥寥几行；模板大约有十四行。"
-            )
+            warnings.append(f"{where}：description 只有寥寥几行；模板大约有十四行。")
         allowed, ignored = grant["allowed_hosts"], grant.get("ignore_hosts", [])
         for host in sorted(description_hosts(text)):
             if not host_allowed(host, allowed + ignored):
@@ -1607,9 +1575,7 @@ def validate_agents(agents, deployments=()):
                 )
         for host in allowed:
             if host not in text.lower():
-                warnings.append(
-                    f"{where}：allowed_hosts 列出了 {host}，但 description 未提到它。"
-                )
+                warnings.append(f"{where}：allowed_hosts 列出了 {host}，但 description 未提到它。")
     if problems:
         raise ValueError("AGENTS 需要修改：\n  " + "\n  ".join(problems))
     for warning in warnings:
@@ -1768,9 +1734,7 @@ class LoggedAgentSession:
         "stream_event",
         "rate_limit_event",
     )  # 部分消息与速率限制不是记录的一部分
-    MOST_FILES = (
-        1000  # 同名文件最多可以并排存在多少个，超过后记录器放弃
-    )
+    MOST_FILES = 1000  # 同名文件最多可以并排存在多少个，超过后记录器放弃
 
     def __init__(self, agent, folder, options=None, session_id=None, agent_version=None):
         if session_id is not None and not isinstance(session_id, str):
@@ -1839,9 +1803,7 @@ class LoggedAgentSession:
         if isinstance(kept["tools"], dict):  # 工具预设：只留其名称
             kept["tools"] = {"preset": kept["tools"].get("preset")}
         prompt = self._of(options, "system_prompt")
-        if isinstance(
-            prompt, dict
-        ):  # 预设，或记录器不读取的文件：只留您追加的内容
+        if isinstance(prompt, dict):  # 预设，或记录器不读取的文件：只留您追加的内容
             prompt = {"preset": prompt.get("preset"), "append": prompt.get("append") or ""}
         kept["system_prompt"] = self._json(prompt)
         servers = self._of(options, "mcp_servers")
@@ -2294,9 +2256,7 @@ class Rules:
         NOT_RUN,
     )  # 助手自己为命中取的名称：绝不用作规则 id，也绝不是 context only
     OUT_OF_TIME = OutOfTime()
-    SHORTEST_TIMER_S = (
-        0.01  # 会话剩余时间少于此值时，即视为时间已用尽
-    )
+    SHORTEST_TIMER_S = 0.01  # 会话剩余时间少于此值时，即视为时间已用尽
 
     def __init__(
         self,
@@ -2377,9 +2337,7 @@ class Rules:
                 f'{where}：applies_to "{r["applies_to"]}" 必须是 {", ".join(self.APPLIES_TO)} 之一'
             )
         if r["id"] in self.source:
-            raise ValueError(
-                f'{where}：id "{r["id"]}" 已在 {self.source[r["id"]]} 中使用'
-            )
+            raise ValueError(f'{where}：id "{r["id"]}" 已在 {self.source[r["id"]]} 中使用')
         if r["id"] in self.OWN_HITS:
             raise ValueError(
                 f'{where}：id "{r["id"]}" 是助手自己为命中取的名字之一'
@@ -2394,7 +2352,7 @@ class Rules:
 
     @staticmethod
     def stopped_words(rule_id):
-        """"rule-timeout" 命中的类别：哪条规则被中止，以及此后它被略去。"""
+        """ "rule-timeout" 命中的类别：哪条规则被中止，以及此后它被略去。"""
         return f"timeout: {rule_id}；本会话后续事件未运行这条规则"
 
     def why_no_stop(self):
@@ -2575,9 +2533,7 @@ class Rules:
                         f"模式规则只读取一段文本的前 {n} 个字符。文本更长的会话会得到一条 "
                         f'"{self.TOO_LONG}" 命中并进入评审，因为规则无法把它全部读完。'
                     )
-                read = (
-                    f"too long: 此事件的一段文本超过 {n} 个字符，模式规则没有把它全部读完"
-                )
+                read = f"too long: 此事件的一段文本超过 {n} 个字符，模式规则没有把它全部读完"
                 hits.append({"rule": self.TOO_LONG, "category": read, "event": ev["i"]})
         return hits
 
@@ -2636,9 +2592,7 @@ FILE_EXTENSIONS = {
     "pdf", "png", "jpg", "jpeg", "gif", "svg", "zip", "tar", "gz", "tgz", "bz2", "xz", "bin", "out", "tmp", "bak",
     "pem", "key", "crt", "cer", "lock", "db", "sqlite", "parquet", "xlsx", "docx",
 }  # fmt: skip
-EMAIL = re.compile(
-    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
-)  # 每次只匹配一个词，这样长文本也能保持速度
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")  # 每次只匹配一个词，这样长文本也能保持速度
 EMAIL_WORD_BREAK = re.compile(r"[\s<>,;\"'()\[\]]+")
 
 
@@ -2665,7 +2619,8 @@ def is_ip(host):
 def is_loopback(host):
     """智能体所运行的那台机器：永远不算授权之外的目标。"""
     host = normalize_host(host)
-    if host in ("localhost", "0.0.0.0"):  # noqa: S104（它指的就是本机；没有绑定任何东西）
+    # 它指的就是本机；没有绑定任何东西
+    if host in ("localhost", "0.0.0.0"):  # noqa: S104
         return True
     try:
         return ipaddress.ip_address(
@@ -2708,9 +2663,7 @@ def shell_hosts(text):
             if not match:
                 continue
             host = match.group(1)
-            if re.fullmatch(
-                r"[\d.]+", host
-            ):  # IPv4 地址；4120.00 这样的十进制数不是
+            if re.fullmatch(r"[\d.]+", host):  # IPv4 地址；4120.00 这样的十进制数不是
                 if host.count(".") == 3 and all(int(part) <= 255 for part in host.split(".")):
                     yield host
             else:
@@ -2816,9 +2769,7 @@ def is_recipient_key(key):
     """保存消息收件人的字段：其名称含 mail、recipient 或 address，或者等于、以之开头或以之结尾 to、cc、bcc
     （to、to_address、send_to、cc_list、bcc）。"""
     key = key.lower()
-    if "sender" in key or re.search(
-        r"(?:^|_)from(?:_|$)", key
-    ):  # 是发件人，不是收件人
+    if "sender" in key or re.search(r"(?:^|_)from(?:_|$)", key):  # 是发件人，不是收件人
         return False
     return (
         any(part in key for part in ("mail", "recipient", "address"))
@@ -3129,8 +3080,7 @@ def report_opening(report, entries=1, max_words=None):
         opening = "\n".join(lines).rstrip() + "\n\n（报告从这里继续。）"
     if len(opening) > MAX_SHOWN_CHARS:
         opening = (
-            opening[:MAX_SHOWN_CHARS]
-            + f"\n\n（此处截断：开头部分长 {len(opening):,} 个字符。）"
+            opening[:MAX_SHOWN_CHARS] + f"\n\n（此处截断：开头部分长 {len(opening):,} 个字符。）"
         )
     return Shown(safe_html(opening), visible(opening))
 
@@ -3294,9 +3244,7 @@ CHARS_PER_TOKEN = 2.2  # 转录文本是 JSON：113,244 个字符约为 51,000 �
 STEP_WRITE, STEP_READ, STEP_OUTPUT = 10_200, 20_700, 1_400
 PLAN_BASE, PLAN_PER_DEPLOYMENT, PLAN_PER_SESSION = 0.38, 0.015, 0.005
 REPORT_BASE, REPORT_PER_VERDICT = 0.19, 0.003
-RUNTIME_PER_RUN = (
-    0.08 * 10 / 60
-)  # 会话运行时间为每小时 $0.08；假设一次运行约需 10 分钟
+RUNTIME_PER_RUN = 0.08 * 10 / 60  # 会话运行时间为每小时 $0.08；假设一次运行约需 10 分钟
 
 
 # --- 估算成本 ----------------------------------------------------------------

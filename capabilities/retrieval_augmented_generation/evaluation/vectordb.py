@@ -79,9 +79,7 @@ class VectorDB:
 
     def load_db(self):
         if not os.path.exists(self.db_path):
-            raise ValueError(
-                "未找到向量数据库文件。请使用load_data创建新数据库。"
-            )
+            raise ValueError("未找到向量数据库文件。请使用load_data创建新数据库。")
         with open(self.db_path, "rb") as file:
             data = pickle.load(file)
         self.embeddings = data["embeddings"]
@@ -164,9 +162,7 @@ class SummaryIndexedVectorDB:
 
     def load_db(self):
         if not os.path.exists(self.db_path):
-            raise ValueError(
-                "未找到向量数据库文件。请使用load_data创建新数据库。"
-            )
+            raise ValueError("未找到向量数据库文件。请使用load_data创建新数据库。")
         with open(self.db_path, "rb") as file:
             data = pickle.load(file)
         self.embeddings = data["embeddings"]

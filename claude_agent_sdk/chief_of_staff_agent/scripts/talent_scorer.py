@@ -160,7 +160,7 @@ def main() -> None:
                     "startup_experience": "初创经验",
                     "education": "教育背景",
                     "culture_fit": "文化契合",
-                    "salary_fit": "薪资匹配"
+                    "salary_fit": "薪资匹配",
                 }
                 print(f"  {category_map.get(category, category)}: {score:.0f}/100")
 

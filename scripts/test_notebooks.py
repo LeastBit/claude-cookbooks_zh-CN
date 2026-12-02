@@ -49,9 +49,7 @@ def list_notebooks(directory: str | None = None) -> None:
 
     notebooks = find_all_notebooks(root)
 
-    table = Table(
-        title=f"{root.relative_to(PROJECT_ROOT) if directory else '项目'} 中的笔记本"
-    )
+    table = Table(title=f"{root.relative_to(PROJECT_ROOT) if directory else '项目'} 中的笔记本")
     table.add_column("路径", style="cyan")
     table.add_column("单元格数", justify="right")
     table.add_column("代码单元格数", justify="right")
@@ -195,9 +193,7 @@ def main() -> int:
             for nb_path in notebooks:
                 if not run_quick_validation(nb_path):
                     failed += 1
-            console.print(
-                f"\n[bold]结果：[/bold] {len(notebooks) - failed}/{len(notebooks)} 通过"
-            )
+            console.print(f"\n[bold]结果：[/bold] {len(notebooks) - failed}/{len(notebooks)} 通过")
             return 1 if failed else 0
         else:
             console.print("[red]错误：--quick 需要配合 --notebook 或 --dir 使用[/red]")

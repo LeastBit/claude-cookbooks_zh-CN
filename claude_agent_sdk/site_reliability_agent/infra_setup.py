@@ -1090,7 +1090,4 @@ print("  Docker Compose：     config/docker-compose.yml")
 print("  Prometheus 配置：    config/prometheus.yml")
 print("  API 服务器：         services/api_server.py")
 print("  流量生成器：         scripts/traffic_generator.py")
-print(
-    "  安全钩子：           hooks/validate_pool_size.sh、"
-    "hooks/validate_config_before_deploy.sh"
-)
+print("  安全钩子：           hooks/validate_pool_size.sh、hooks/validate_config_before_deploy.sh")

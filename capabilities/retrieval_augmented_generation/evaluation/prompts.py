@@ -140,9 +140,7 @@ def _rerank_results(query: str, results: list[dict], k: int = 5) -> list[dict]:
         reranked_results = [results[idx] for idx in relevant_indices[:k]]
         # 分配降序相关性得分
         for i, result in enumerate(reranked_results):
-            result["relevance_score"] = (
-                100 - i
-            )  # 最高得分为100，每个排名递减1
+            result["relevance_score"] = 100 - i  # 最高得分为100，每个排名递减1
 
         return reranked_results
 

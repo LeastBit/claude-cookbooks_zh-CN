@@ -82,6 +82,7 @@ def grade(item, recorded):
                 if k["pay"] is None
                 else (_A.ENTRY.findall(pa) == [k["pay"].lower()])
             )
-    except Exception:  # noqa: S110（形状不对的答案会保留上面已置位的失败标记）
+    # 形状不对的答案会保留上面已置位的失败标记
+    except Exception:  # noqa: S110
         pass
     return out

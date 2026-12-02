@@ -346,9 +346,7 @@ def validate_skill_directory(skill_path: str) -> dict[str, Any]:
 
     if total_size > 8 * 1024 * 1024:
         result["valid"] = False
-        result["errors"].append(
-            f"总体积超过 8MB（当前：{total_size / (1024 * 1024):.2f} MB）"
-        )
+        result["errors"].append(f"总体积超过 8MB（当前：{total_size / (1024 * 1024):.2f} MB）")
 
     # 统计文件数量
     files = list(skill_dir.rglob("*"))

@@ -38,8 +38,7 @@ try:
     kubernetes.config.load_incluster_config()
 except kubernetes.config.ConfigException:
     logger.warning(
-        "加载集群内 K8s 配置失败——当前运行在 Kubernetes 之外。"
-        "Pod 管理相关功能将不可用。"
+        "加载集群内 K8s 配置失败——当前运行在 Kubernetes 之外。Pod 管理相关功能将不可用。"
     )
     _k8s_available = False
 
@@ -417,15 +416,10 @@ async def _replenish_pool() -> None:
     for _ in range(STANDBY_POOL_SIZE * 2):
         current_count = await _count_standby_pods()
         if current_count >= STANDBY_POOL_SIZE:
-            logger.debug(
-                f"待命池已有 {current_count}/{STANDBY_POOL_SIZE} 个 pod，"
-                "无需补充"
-            )
+            logger.debug(f"待命池已有 {current_count}/{STANDBY_POOL_SIZE} 个 pod，无需补充")
             return
 
-        logger.info(
-            f"正在补充待命池：{current_count}/{STANDBY_POOL_SIZE}，创建 1 个 pod"
-        )
+        logger.info(f"正在补充待命池：{current_count}/{STANDBY_POOL_SIZE}，创建 1 个 pod")
         pod_name = None
         try:
             pod_name = await _create_standby_pod()

@@ -97,9 +97,7 @@ class AtlasEmbeddingClient:
 
 def check_embedding_dim(vec, expected):
     if len(vec) != expected:
-        raise EmbeddingDimensionMismatch(
-            f"嵌入维度为 {len(vec)}，预期为 {expected}"
-        )
+        raise EmbeddingDimensionMismatch(f"嵌入维度为 {len(vec)}，预期为 {expected}")
     return vec
 
 

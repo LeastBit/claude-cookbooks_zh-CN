@@ -324,9 +324,7 @@ def transcript_files(folder):
 class Uploaded:
     file_id: str
     name: str
-    mount_path: (
-        str  # 与在会话 resources 中给出的一致；沙箱在 /mnt/session/uploads 下看到它
-    )
+    mount_path: str  # 与在会话 resources 中给出的一致；沙箱在 /mnt/session/uploads 下看到它
     size: int
 
 
@@ -800,9 +798,7 @@ def usage_summary(rows):
     if rows and all(r.get("priced_basis") == "totals: no session export" for r in rows):
         basis = "没有会话导出，因此每个 thread 按其汇总数据按标准价格计价"
     elif from_totals == len(rows):
-        basis = (
-            "会话导出中没有匹配的逐请求 usage，因此每个 thread 按其汇总数据按标准价格计价"
-        )
+        basis = "会话导出中没有匹配的逐请求 usage，因此每个 thread 按其汇总数据按标准价格计价"
     else:
         basis = f"{requests} 个模型请求中有 {long_requests} 个按长上下文价格计价"
         if from_totals:
@@ -909,9 +905,7 @@ def follow(
     started = time.monotonic()
     last_retry = {"at": 0.0}
     deadline = started + timeout_s
-    grace = {
-        "until": None
-    }  # 在没有打开的运行时进入 retries_exhausted 之后，为新一轮等待这么久
+    grace = {"until": None}  # 在没有打开的运行时进入 retries_exhausted 之后，为新一轮等待这么久
 
     def say(text):
         if not quiet:
@@ -1097,9 +1091,7 @@ def follow(
         except Exception as exc:
             if not sent:
                 raise
-            timed_out = (
-                "Timeout" in type(exc).__name__
-            )  # 连接自身的读超时：现在就重连
+            timed_out = "Timeout" in type(exc).__name__  # 连接自身的读超时：现在就重连
             if not fired.is_set() and not timed_out:
                 if isinstance(exc, (AttributeError, TypeError, KeyError, NameError)):
                     raise  # 这是程序缺陷，不是连接问题
@@ -1165,9 +1157,7 @@ def stop_runs(client, session_id, followed=None, wait_s=180):
     open_runs = open_run_ids(client, session_id, followed)
     at_budget = followed is not None and followed.stop == "budget_reached"
     if open_runs and not at_budget:
-        content = [
-            {"type": "text", "text": "现在停止你所有的工作流运行，并结束本轮。"}
-        ]
+        content = [{"type": "text", "text": "现在停止你所有的工作流运行，并结束本轮。"}]
         try:
             sessions.events.send(session_id, events=[{"type": "user.message", "content": content}])
         except anthropic.BadRequestError as exc:
@@ -1428,9 +1418,7 @@ def print_usage(run, default_model, budget_usd, estimate=None):
     print("\n".join(usage_summary(rows)))
     cost = getattr(getattr(run.session_usage, "list_cost", None), "amount", None)
     if cost is not None:
-        print(
-            f"平台计量的会话总计：${int(cost) / 100:,.2f}（预算 ${budget_usd}）"
-        )
+        print(f"平台计量的会话总计：${int(cost) / 100:,.2f}（预算 ${budget_usd}）")
     minutes = run.followed.seconds / 60
     if estimate is None:
         print(f"本次运行耗时 {minutes:.1f} 分钟。")
@@ -1573,9 +1561,7 @@ def ready_to_run(files, analyzer_model, lead_model, organizer_model, budget_usd)
     东西之前）；当本进程中上一次运行仍有智能体、文件或会话时抛出 AlreadyDone。"""
     last = Distilled.last
     if last is not None and (last.created or last.uploaded) and not last.finished:
-        raise AlreadyDone(
-            '上一次运行的智能体、文件或会话仍然存在；请先运行"清理"。'
-        )
+        raise AlreadyDone('上一次运行的智能体、文件或会话仍然存在；请先运行"清理"。')
     if not files:
         raise NothingToDistill("没有 transcript 文件：没有可蒸馏的内容，因此没有创建任何东西。")
     if len(files) > MAX_FILES_PER_SESSION:
@@ -1667,6 +1653,8 @@ def organizer_preferences(instructions):
         "开发者对本次运行在结构或侧重点上的偏好；请在遵守上述规则的前提下应用它们：\n"
         f"<user_instructions>\n{text}\n</user_instructions>\n\n"
     )
+
+
 @contextlib.contextmanager
 def step(client, run, name):
     """包住运行中的一个步骤（上传文件，或创建、运行其智能体、环境和会话的单元格）：遇到中断或除
@@ -1768,9 +1756,7 @@ def ask_to_run_again(client, run, reason):
     """发送一次 ASK_TO_RUN_AGAIN 并跟随新的运行；之后 run.followed 覆盖两轮（两次运行、所有拒绝与
     错误、两轮的时间），run.report 是新的回复中的报告。"""
     first = run.followed
-    print(
-        "主智能体的报告把任何 transcript 都算作未处理。向它请求一次，让它重新启动运行。"
-    )
+    print("主智能体的报告把任何 transcript 都算作未处理。向它请求一次，让它重新启动运行。")
     again = Followed(request=first.request)
     try:
         follow(
@@ -1849,9 +1835,7 @@ def sweep_placeholders(client, run):
         )
     if not run.ended:  # 在清理时、report_run 打印之后：在这里说明它本会打印的内容
         if run.stubs_removed:
-            print(
-                f"已删除组织者在合并或重命名文件后留下的 {len(run.stubs_removed)} 个占位文件。"
-            )
+            print(f"已删除组织者在合并或重命名文件后留下的 {len(run.stubs_removed)} 个占位文件。")
         print_placeholders_left(run)
 
 
@@ -1862,14 +1846,10 @@ def print_placeholders_left(run):
     if missing:
         print(
             "这些占位文件指向的文件不存在，因此它们原本保存的内容可能已丢失；"
-            "请从每个文件更早的记忆版本中恢复："
-            + "，".join(f"{p} → [[{t}]]" for p, t in missing)
+            "请从每个文件更早的记忆版本中恢复：" + "，".join(f"{p} → [[{t}]]" for p, t in missing)
         )
     if failed:
-        print(
-            "无法删除的占位文件（请在 Console 中删除）："
-            + "，".join(failed)
-        )
+        print("无法删除的占位文件（请在 Console 中删除）：" + "，".join(failed))
 
 
 def save_records(client, run, output_store):
@@ -1919,9 +1899,7 @@ def remove_everything(client, created, uploaded, delete_session=True):
     gone, session_gone = True, True
     if "session" in created:
         sid = created["session"].id
-        deleted = delete_session and remove(
-            f"删除会话 {sid}", client.beta.sessions.delete, sid
-        )
+        deleted = delete_session and remove(f"删除会话 {sid}", client.beta.sessions.delete, sid)
         session_gone = deleted or remove(
             f"归档会话 {sid}",
             client.beta.sessions.archive,
@@ -1929,9 +1907,7 @@ def remove_everything(client, created, uploaded, delete_session=True):
             later=f"client.beta.sessions.archive({sid!r}), once it has stopped running",
         )
         if delete_session and not deleted and session_gone:
-            print(
-                f"会话 {sid} 改为已归档；可用 client.beta.sessions.delete({sid!r}) 删除它。"
-            )
+            print(f"会话 {sid} 改为已归档；可用 client.beta.sessions.delete({sid!r}) 删除它。")
         gone = bool(session_gone)
     if "environment" in created:
         eid = created["environment"].id
@@ -1954,9 +1930,7 @@ def remove_everything(client, created, uploaded, delete_session=True):
         delete_uploads(client, uploaded)
     elif uploaded:
         # 会话还在（可能仍有未结束的工作流运行），所以它的输入仍留在那里；已上传的副本会在一天内自行过期。
-        print(
-            f"已上传的 transcript 被留给了会话 {created['session'].id}；它们会在一天内自行过期。"
-        )
+        print(f"已上传的 transcript 被留给了会话 {created['session'].id}；它们会在一天内自行过期。")
     return bool(gone)
 
 
@@ -1978,9 +1952,7 @@ def finish_run(client, run, output_store, delete_session=None):
                 if run.export is None or not run.ended or run.runs_left_open:
                     run.export = export_session(client, sid, compact=False)
             except anthropic.APIError as exc:
-                print(
-                    f"无法导出会话（{exc}）；记录中保存的是事件流显示的内容。"
-                )
+                print(f"无法导出会话（{exc}）；记录中保存的是事件流显示的内容。")
             if run.threads:  # 组织者的占位文件，除非 read_results 已清扫过
                 sweep_placeholders(client, run)
         run.save_settings()
@@ -2072,9 +2044,7 @@ def report_run(run):
             f"任何输入文件，主智能体的报告也没有给出数量；{started} 个分析器 thread 中有 {finished} 个"
             f"正常完成{how}。"
         )
-        problems.append(
-            "thread 记录和报告都没有说明分析了哪些 transcript"
-        )
+        problems.append("thread 记录和报告都没有说明分析了哪些 transcript")
     runs = list(run.followed.runs.values()) if run.followed else []
     if run.retry_reason:  # 重试之后，不评判第一次运行的结束情况
         runs = runs[-1:]
@@ -2090,9 +2060,7 @@ def report_run(run):
     if not isinstance(failures, list):  # 要求的格式是列表；其他形式原样展示
         failures = [failures]
     if failures:
-        problems.append(
-            f"主智能体的报告列出了 {len(failures)} 项失败：{json.dumps(failures)}"
-        )
+        problems.append(f"主智能体的报告列出了 {len(failures)} 项失败：{json.dumps(failures)}")
     organizer = run.created.get("organizer")
     if organizer is not None and runs:
         # 组织者是否完成由平台的记录判断（运行过它的 thread 正常结束了一轮），除非主智能体的报告说它失败
@@ -2101,9 +2069,7 @@ def report_run(run):
         if organizer_finished(threads, organizer, run.export) and not failed:
             n = as_count(report.get("index_entries"))
             listed = index_entries(run.index_text)
-            reported = (
-                f"组织者报告为 {n}" if n is not None else "组织者没有给出计数"
-            )
+            reported = f"组织者报告为 {n}" if n is not None else "组织者没有给出计数"
             if run.index_text is not None and not run.index_text.strip():
                 counted = f"存储中没有找到 _index.md，或它是空的（{reported}）"
             elif listed is not None:
@@ -2117,11 +2083,7 @@ def report_run(run):
             swept = len(run.stubs_removed)
             print(
                 f"组织者已完成；{counted}。"
-                + (
-                    f"它在合并或重命名后留下的 {swept} 个占位文件已删除。"
-                    if swept
-                    else ""
-                )
+                + (f"它在合并或重命名后留下的 {swept} 个占位文件已删除。" if swept else "")
             )
             changes = report.get("changes") or []
             changes = [str(c) for c in (changes if isinstance(changes, list) else [changes])]
@@ -2151,14 +2113,10 @@ def report_run(run):
         print_placeholders_left(run)
     refused = refused_calls(run.export)
     if refused:
-        print(
-            f"有 {refused} 个工具调用被平台的权限策略拒绝（每个都以错误形式到达其智能体）。"
-        )
+        print(f"有 {refused} 个工具调用被平台的权限策略拒绝（每个都以错误形式到达其智能体）。")
     if run.followed and run.followed.denied:
         n = len(run.followed.denied)
-        print(
-            f"有 {n} 个工具调用暂停等待批准，本 notebook 拒绝了它们。"
-        )
+        print(f"有 {n} 个工具调用暂停等待批准，本 notebook 拒绝了它们。")
     if run.workflow:
         print(WORKFLOW_LINE)
         print(run.workflow)
@@ -2365,18 +2323,14 @@ def measurement_lines(m, limit=12):
     给出任务文本时，给出主智能体写出的任务文本（每个截到 limit 行）。"""
 
     def shown(diff):
-        more = [
-            f"    ... 另有 {len(diff) - limit} 行，见记录文件夹中的 measurements.json"
-        ]
+        more = [f"    ... 另有 {len(diff) - limit} 行，见记录文件夹中的 measurements.json"]
         return ["    " + line for line in diff[:limit]] + (more if len(diff) > limit else [])
 
     lines = []
     expected_runs = 2 if m.get("retried") else 1
     if m["runs"] != expected_runs:
         wanted = "一次，而 notebook 又请求了一次" if m.get("retried") else "一次"
-        lines.append(
-            f"- 主智能体启动了 {m['runs']} 次工作流运行（消息要求 {wanted}）"
-        )
+        lines.append(f"- 主智能体启动了 {m['runs']} 次工作流运行（消息要求 {wanted}）")
     asked = "，".join(m["phases_asked"]) or "未指定阶段"
     for name, phases in zip(m["name_run"], m["phases_run"], strict=False):
         if m["name_asked"] is not None and name != m["name_asked"]:
@@ -2391,29 +2345,21 @@ def measurement_lines(m, limit=12):
         count = m["threads_by_agent"].get(analyzer, 0)
         most = m["most_at_once"].get(analyzer, 0)
         if count < m["inputs"]:
-            lines.append(
-                f"- 运行了 {count} 个 {analyzer} thread，而输入文件有 {m['inputs']} 个"
-            )
+            lines.append(f"- 运行了 {count} 个 {analyzer} thread，而输入文件有 {m['inputs']} 个")
         if m["concurrency_limit"] is not None and most > m["concurrency_limit"]:
             lines.append(
                 f"- 按本 notebook 的事件时间，最多有 {most} 个 {analyzer} thread 同时工作"
                 f"（消息要求最多 {m['concurrency_limit']} 个）"
             )
     if m["organizer_missing"]:
-        lines.append(
-            f"- {organizer} 从未运行（消息要求它在各分析器之后运行一次）"
-        )
+        lines.append(f"- {organizer} 从未运行（消息要求它在各分析器之后运行一次）")
     if m["organizer_before_analyzers_ended"]:
         lines.append("- 组织者的 thread 在最后一个分析器 thread 结束之前就已启动")
     said, minutes = m["time_limit_minutes_said"], m["time_limit_minutes_asked"]
     if said is not None and minutes is not None and said != minutes:
-        lines.append(
-            f"- 主智能体说它给这次运行设了 {said} 分钟的时限（消息要求 {minutes} 分钟）"
-        )
+        lines.append(f"- 主智能体说它给这次运行设了 {said} 分钟的时限（消息要求 {minutes} 分钟）")
     if minutes is not None and m["time_limit_set"] is False:
-        lines.append(
-            "- 主智能体的报告说，它启动运行时没有设置消息所要求的时限"
-        )
+        lines.append("- 主智能体的报告说，它启动运行时没有设置消息所要求的时限")
     brief_lines = []
     for name, row in m["briefs"].items():
         if row["changed"]:
@@ -2426,8 +2372,7 @@ def measurement_lines(m, limit=12):
             brief_lines += shown(first["diff"])
         if row["no_input_named"]:
             brief_lines.append(
-                f"- 有 {row['no_input_named']} 个 {name} thread 收到的任务没有提到任何"
-                "输入文件"
+                f"- 有 {row['no_input_named']} 个 {name} thread 收到的任务没有提到任何输入文件"
             )
     if brief_lines:
         lines += [BRIEFS_LINE, *brief_lines]
@@ -2442,9 +2387,7 @@ def measurement_lines(m, limit=12):
     if not m["report_given"]:
         lines.append("主智能体的回复中没有 JSON 报告。")
     elif minutes is not None and m["time_limit_set"] is None and said is None:
-        lines.append(
-            "主智能体没有说明它是否设置了运行的时限（运行的事件中不包含该信息）。"
-        )
+        lines.append("主智能体没有说明它是否设置了运行的时限（运行的事件中不包含该信息）。")
     for name, text in (m.get("tasks_written") or {}).items():
         # 消息没有给出任务文本，所以这些是主智能体自己的话，作为记录展示。
         one = name == (m.get("agents") or {}).get("organizer")  # 组织者只运行一次
@@ -2457,9 +2400,7 @@ def measurement_lines(m, limit=12):
             "workflow_from_agent.md。"
         )
     elif not m["workflow_printed"]:
-        lines.append(
-            "没有向主智能体索取它写的工作流（没有运行在会话空闲的状态下结束）。"
-        )
+        lines.append("没有向主智能体索取它写的工作流（没有运行在会话空闲的状态下结束）。")
     return lines
 
 
@@ -2524,9 +2465,7 @@ def sweep_stubs(client, store_id, session_id, since):
             )
             removed.append((memory.path, target))
         except anthropic.APIError as exc:
-            print(
-                f"无法删除占位文件 {memory.path}（{exc}）；它仍在存储中。"
-            )
+            print(f"无法删除占位文件 {memory.path}（{exc}）；它仍在存储中。")
             left.append((memory.path, target, str(exc)))
     return removed, left
 

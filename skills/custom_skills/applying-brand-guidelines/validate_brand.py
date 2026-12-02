@@ -133,8 +133,7 @@ class BrandValidator:
         for match in matches:
             if match != self.guidelines.brand_name:
                 violations.append(
-                    f"品牌名称大写不正确: '{match}' "
-                    f"应为 '{self.guidelines.brand_name}'"
+                    f"品牌名称大写不正确: '{match}' 应为 '{self.guidelines.brand_name}'"
                 )
 
         return violations, warnings
@@ -229,9 +228,7 @@ def load_guidelines_from_json(filepath: str) -> BrandGuidelines:
     except FileNotFoundError as e:
         raise FileNotFoundError(f"找不到品牌指南文件: {filepath}") from e
     except json.JSONDecodeError as e:
-        raise json.JSONDecodeError(
-            f"品牌指南文件中的JSON无效: {e.msg}", e.doc, e.pos
-        ) from e
+        raise json.JSONDecodeError(f"品牌指南文件中的JSON无效: {e.msg}", e.doc, e.pos) from e
     except TypeError as e:
         raise TypeError(f"品牌指南中缺少必需字段: {e}") from e
 

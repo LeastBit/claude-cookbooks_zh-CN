@@ -72,9 +72,7 @@ class VectorDB:
 
     def load_db(self):
         if not os.path.exists(self.db_path):
-            raise ValueError(
-                "未找到向量数据库文件。使用 load_data 创建新数据库。"
-            )
+            raise ValueError("未找到向量数据库文件。使用 load_data 创建新数据库。")
 
         with open(self.db_path, "rb") as file:
             data = pickle.load(file)

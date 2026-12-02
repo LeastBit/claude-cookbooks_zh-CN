@@ -95,14 +95,10 @@ class RatioInterpreter:
                 # 越高越好
                 if value >= benchmark["excellent"]:
                     interpretation["rating"] = "优秀"
-                    interpretation["message"] = (
-                        "业绩显著超过行业标准"
-                    )
+                    interpretation["message"] = "业绩显著超过行业标准"
                 elif value >= benchmark["good"]:
                     interpretation["rating"] = "良好"
-                    interpretation["message"] = (
-                        f"在{self.industry}行业中表现优于平均水平"
-                    )
+                    interpretation["message"] = f"在{self.industry}行业中表现优于平均水平"
                 elif value >= benchmark["acceptable"]:
                     interpretation["rating"] = "可接受"
                     interpretation["message"] = "符合行业标准"
@@ -130,9 +126,7 @@ class RatioInterpreter:
                 if value > 0:
                     if value < benchmark["undervalued"]:
                         interpretation["rating"] = "可能被低估"
-                        interpretation["message"] = (
-                            f"交易低于典型的{self.industry}倍数"
-                        )
+                        interpretation["message"] = f"交易低于典型的{self.industry}倍数"
                     elif value < benchmark["fair"]:
                         interpretation["rating"] = "公允价值"
                         interpretation["message"] = "与行业平均水平一致"
@@ -365,9 +359,7 @@ def _generate_key_recommendations(analysis: dict[str, Any]) -> list[str]:
     # 添加基于趋势的建议
     for ratio_name, trend in analysis.get("trend_analysis", {}).items():
         if trend.get("trend") == "恶化":
-            recommendations.append(
-                f"监控：{ratio_name.replace('_', ' ')}呈现负面趋势"
-            )
+            recommendations.append(f"监控：{ratio_name.replace('_', ' ')}呈现负面趋势")
 
     # 如果健康状况良好，添加一般建议
     if not recommendations:

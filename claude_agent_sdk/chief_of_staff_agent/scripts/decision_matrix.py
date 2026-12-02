@@ -128,9 +128,7 @@ def generate_analysis(options: list[OptionScore]) -> Analysis:
         analysis["clear_winner"] = margin > 1.5
 
         if analysis["clear_winner"]:
-            analysis["recommendation"] = (
-                f"强烈推荐{options[0]['name']}，领先 {margin:.1f} 分"
-            )
+            analysis["recommendation"] = f"强烈推荐{options[0]['name']}，领先 {margin:.1f} 分"
         elif margin > 0.5:
             analysis["recommendation"] = (
                 f"推荐{options[0]['name']}，但可将 {options[1]['name']} 作为可行替代方案"

@@ -253,7 +253,5 @@ def preflight(coll, *, expected_dim=EMBED_DIM) -> dict:
             f.get("type") == "filter" and f.get("path") == "status"
             for f in definition.get("fields", [])
         ):
-            issues.append(
-                "向量索引缺少 `status` 过滤字段 —— 请用 vector_index_model() 重建"
-            )
+            issues.append("向量索引缺少 `status` 过滤字段 —— 请用 vector_index_model() 重建")
     return {"ok": not issues, "issues": issues}

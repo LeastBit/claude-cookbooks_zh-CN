@@ -1428,9 +1428,7 @@ design, not to screen.
 # 目的是展示压缩的有损程度是一个谱系，而非二元开关。
 
 CANARY_QUESTION = "在 C. elegans 中，人工与自动化寿命评分之间典型偏差有多大？"
-CANARY_ANSWER = (
-    "相对于人工评分，自动化平台会把寿命估计值高估约 10-15%"
-)
+CANARY_ANSWER = "相对于人工评分，自动化平台会把寿命估计值高估约 10-15%"
 
 COMPACTION_PROBES = [
     # (问题, 答案子串, 预期是否保留)

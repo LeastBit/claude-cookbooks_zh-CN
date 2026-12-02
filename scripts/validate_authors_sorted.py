@@ -69,9 +69,7 @@ def show_diff(keys: list, sorted_keys: list) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description="校验或修复 authors.yaml 的排序")
-    parser.add_argument(
-        "--fix", action="store_true", help="直接排序文件，而不仅是校验"
-    )
+    parser.add_argument("--fix", action="store_true", help="直接排序文件，而不仅是校验")
     args = parser.parse_args()
 
     data = load_authors()

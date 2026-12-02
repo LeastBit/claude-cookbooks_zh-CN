@@ -31,7 +31,9 @@ API_KEY = os.getenv("ANTHROPIC_API_KEY")
 MODEL = os.getenv("ANTHROPIC_MODEL")
 
 if not API_KEY:
-    raise ValueError("未找到 ANTHROPIC_API_KEY。请将 .env.example 复制为 .env 并添加您的 API 密钥。")
+    raise ValueError(
+        "未找到 ANTHROPIC_API_KEY。请将 .env.example 复制为 .env 并添加您的 API 密钥。"
+    )
 
 if not MODEL:
     raise ValueError("未找到 ANTHROPIC_MODEL。请将 .env.example 复制为 .env 并设置模型。")
@@ -229,8 +231,7 @@ def run_session_1() -> None:
     result = assistant.review_code(
         code=code,
         filename="web_scraper_v1.py",
-        description="此爬虫有时返回的结果比预期少。"
-        "计数在不同的运行中不一致。您能找到问题吗？",
+        description="此爬虫有时返回的结果比预期少。计数在不同的运行中不一致。您能找到问题吗？",
     )
 
     print("\n🤖 Claude 的审查:\n")
@@ -262,8 +263,7 @@ def run_session_2() -> None:
     result = assistant.review_code(
         code=code,
         filename="api_client_v1.py",
-        description="审查此异步 API 客户端。"
-        "它并发获取多个端点。有问题吗？",
+        description="审查此异步 API 客户端。它并发获取多个端点。有问题吗？",
     )
 
     print("\n🤖 Claude 的审查:\n")
@@ -291,8 +291,7 @@ def run_session_3() -> None:
     result = assistant.review_code(
         code=code,
         filename="data_processor_v1.py",
-        description="此数据处理器并发处理文件。"
-        "还有一个 SharedCache 类。审查所有组件是否有问题。",
+        description="此数据处理器并发处理文件。还有一个 SharedCache 类。审查所有组件是否有问题。",
     )
 
     print("\n🤖 Claude 的审查:\n")

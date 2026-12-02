@@ -209,9 +209,7 @@ def print_context_management_info(response: Any) -> tuple[bool, int]:
                 if "thinking" in edit_type:
                     thinking_turns = getattr(edit, "cleared_thinking_turns", 0) or 0
                     if thinking_turns > 0 or tokens > 0:
-                        print(
-                            f"      • 清除了 {thinking_turns} 轮思考，节省 {tokens:,} 个 token"
-                        )
+                        print(f"      • 清除了 {thinking_turns} 轮思考，节省 {tokens:,} 个 token")
                 elif "tool_uses" in edit_type:
                     tool_uses = getattr(edit, "cleared_tool_uses", 0) or 0
                     if tool_uses > 0 or tokens > 0:

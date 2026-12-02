@@ -18,9 +18,7 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-NO_CREDS_WARNING = (
-    "⚠️  警告：ANTHROPIC_API_KEY 与 ANTHROPIC_AUTH_TOKEN 均未设置，将跳过执行测试。"
-)
+NO_CREDS_WARNING = "⚠️  警告：ANTHROPIC_API_KEY 与 ANTHROPIC_AUTH_TOKEN 均未设置，将跳过执行测试。"
 
 
 def has_anthropic_credentials() -> bool:
@@ -440,9 +438,7 @@ class NotebookValidator:
         if critical_issues:
             dashboard += "  → 首先修复严重安全问题\n"
         if not has_anthropic_credentials():
-            dashboard += (
-                "  → 设置 ANTHROPIC_API_KEY（或 ANTHROPIC_AUTH_TOKEN）以启用执行测试\n"
-            )
+            dashboard += "  → 设置 ANTHROPIC_API_KEY（或 ANTHROPIC_AUTH_TOKEN）以启用执行测试\n"
 
         return dashboard
 
@@ -697,9 +693,7 @@ class NotebookValidator:
 
             # 批次摘要
             if batch_failed or batch_warned:
-                print(
-                    f"\n  批次摘要：{len(batch_failed)} 个失败，{len(batch_warned)} 个警告"
-                )
+                print(f"\n  批次摘要：{len(batch_failed)} 个失败，{len(batch_warned)} 个警告")
 
             # 询问是否继续
             if i + batch_size < len(notebooks):
@@ -884,17 +878,11 @@ def main():
         """,
     )
 
-    parser.add_argument(
-        "--quick", action="store_true", help="运行快速验证（仅结构）"
-    )
+    parser.add_argument("--quick", action="store_true", help="运行快速验证（仅结构）")
     parser.add_argument("--full", action="store_true", help="运行完整验证（含执行）")
     parser.add_argument("--dashboard", action="store_true", help="显示验证仪表板")
-    parser.add_argument(
-        "--export", action="store_true", help="将结果导出为 GitHub 问题 markdown"
-    )
-    parser.add_argument(
-        "--auto-fix", action="store_true", help="自动修复已被取代和已退役的模型 ID"
-    )
+    parser.add_argument("--export", action="store_true", help="将结果导出为 GitHub 问题 markdown")
+    parser.add_argument("--auto-fix", action="store_true", help="自动修复已被取代和已退役的模型 ID")
     parser.add_argument("--dir", metavar="PATH", help="验证指定目录")
 
     args = parser.parse_args()

@@ -7,9 +7,7 @@ def get_assert(output, context):
     try:
         results = execute_sql(sql)
         execution_success = True
-        result_valid = (
-            len(results) > 0 and len(results[0]) == 4
-        )  # 部门, 员工姓名, 工资, 百分比差异
+        result_valid = len(results) > 0 and len(results[0]) == 4  # 部门, 员工姓名, 工资, 百分比差异
         if result_valid:
             for row in results:
                 if not (isinstance(row[2], (int, float)) and isinstance(row[3], (int, float))):

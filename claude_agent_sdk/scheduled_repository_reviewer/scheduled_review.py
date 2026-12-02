@@ -382,8 +382,7 @@ async def main() -> int:
     if repo == SERVICE_DIR or SERVICE_DIR in repo.parents:
         # 服务目录的读取拒绝会让这次评审形同瞎子。
         print(
-            f"用法：仓库 {repo} 位于服务目录内部，"
-            "而本脚本拒绝了自己读取该目录的权限",
+            f"用法：仓库 {repo} 位于服务目录内部，而本脚本拒绝了自己读取该目录的权限",
             file=sys.stderr,
         )
         print("REVIEW-RUN-INCOMPLETE stage=usage reason=repository-inside-service-directory")
@@ -391,8 +390,7 @@ async def main() -> int:
     if repo in SERVICE_DIR.parents:
         # 反向嵌套会把 env 文件放进评审范围之内。
         print(
-            f"用法：服务目录 {SERVICE_DIR} 位于仓库 {repo} 内部；"
-            "请把服务目录放在被评审仓库之外",
+            f"用法：服务目录 {SERVICE_DIR} 位于仓库 {repo} 内部；请把服务目录放在被评审仓库之外",
             file=sys.stderr,
         )
         print("REVIEW-RUN-INCOMPLETE stage=usage reason=service-directory-inside-repository")

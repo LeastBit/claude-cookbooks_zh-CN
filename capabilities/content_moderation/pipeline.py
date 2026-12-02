@@ -177,9 +177,7 @@ def compile_policies(
             }
         )
 
-    raise RuntimeError(
-        f"编译器在 {max_repair_rounds} 次修复后仍未通过静态校验：{problems}"
-    )
+    raise RuntimeError(f"编译器在 {max_repair_rounds} 次修复后仍未通过静态校验：{problems}")
 
 
 def compile_single_rule(

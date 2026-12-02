@@ -106,10 +106,7 @@ def main() -> None:
         print(f"  → {correct}/{len(rows)} 个决策正确")
 
     t = results["totals"]
-    print(
-        f"\n═══ 合计：{t['correct']}/{t['n']} 个决策正确 "
-        f"（{100 * t['correct'] / t['n']:.0f}%）"
-    )
+    print(f"\n═══ 合计：{t['correct']}/{t['n']} 个决策正确 （{100 * t['correct'] / t['n']:.0f}%）")
     (HERE / "results.json").write_text(json.dumps(results, indent=2))
     print(f"结果已写入 {HERE / 'results.json'}")
 
